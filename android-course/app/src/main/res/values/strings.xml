@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Jma3a</string>
+    <string name="brand_subtitle">Quick party games for your crew</string>
+    <string name="intrus">Intrus</string>
+    <string name="intrus_intro">One player is hiding a secret. Trade clues and find the outsider.</string>
+    <string name="play">Play Intrus</string>
+    <string name="players_title">Who’s playing?</string>
+    <string name="minimum">Add at least three different names to choose a mode.</string>
+    <string name="name_hint">Player name</string>
+    <string name="add">Add</string>
+    <string name="empty">Enter a player name.</string>
+    <string name="duplicate">That name is already on the list.</string>
+    <string name="remove">Remove</string>
+    <string name="remove_named">Remove %1$s</string>
+    <string name="continue_setup">Choose mode</string>
+    <string name="roster">Players (%1$d)</string>
+    <string name="mode_title">Choose a mode</string>
+    <string name="classic">Classic</string>
+    <string name="classic_help">The outsider gets no word and has to blend in.</string>
+    <string name="undercover">Undercover</string>
+    <string name="undercover_help">The outsider gets a different, related word.</string>
+    <string name="mr_white">Include Mr White</string>
+    <string name="mr_help">A second hidden player gets no word. Requires four players.</string>
+    <string name="pending">Round play is coming in the gameplay milestone.</string>
+    <string name="back">Back</string>
+</resources>

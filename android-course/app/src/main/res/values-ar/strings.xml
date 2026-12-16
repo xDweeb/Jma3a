@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Jma3a</string>
+    <string name="brand_subtitle">لعبات خفاف للجماعة والصحاب</string>
+    <string name="intrus">Intrus</string>
+    <string name="intrus_intro">واحد فيكم مخبّي سر. عطيو تلميحات ولقاو الدخيل.</string>
+    <string name="play">لعب Intrus</string>
+    <string name="players_title">شكون غادي يلعب؟</string>
+    <string name="minimum">زيد ثلاثة ديال الأسامي المختلفة على الأقل باش تختار طريقة اللعب.</string>
+    <string name="name_hint">سمية اللاعب</string>
+    <string name="add">زيد</string>
+    <string name="empty">دخل سمية اللاعب.</string>
+    <string name="duplicate">هاد السمية كاينة من قبل.</string>
+    <string name="remove">حيد</string>
+    <string name="remove_named">حيد %1$s</string>
+    <string name="continue_setup">اختار طريقة اللعب</string>
+    <string name="roster">اللاعبين (%1$d)</string>
+    <string name="mode_title">اختار طريقة اللعب</string>
+    <string name="classic">كلاسيك</string>
+    <string name="classic_help">الدخيل ما كيشوف حتى كلمة وكيحاول ما يبانش.</string>
+    <string name="undercover">أندركوفر</string>
+    <string name="undercover_help">الدخيل كيشوف كلمة مختلفة ولكن قريبة لكلمة الجماعة.</string>
+    <string name="mr_white">زيد مستر وايت</string>
+    <string name="mr_help">لاعب ثاني بلا كلمة. خاص أربعة ديال اللاعبين على الأقل.</string>
+    <string name="pending">الجولات غادي يتزادو فالمرحلة الجاية.</string>
+    <string name="back">رجوع</string>
+</resources>

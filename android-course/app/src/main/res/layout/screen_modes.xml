@@ -1,0 +1,77 @@
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/PageColumn">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/mode_title"
+            android:textAppearance="@style/PageTitle" />
+        <RadioGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/modeGroup"
+            android:layout_marginTop="12dp">
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/classic"
+                android:minHeight="48dp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:text="@string/classic" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/classic_help"
+                android:textAppearance="@style/BodyCopy"
+                android:paddingEnd="0dp"
+                android:paddingStart="36dp" />
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/undercover"
+                android:minHeight="48dp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:text="@string/undercover" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/undercover_help"
+                android:textAppearance="@style/BodyCopy"
+                android:paddingEnd="0dp"
+                android:paddingStart="36dp" />
+        </RadioGroup>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:id="@+id/option"
+            android:layout_marginTop="16dp"
+            android:padding="16dp"
+            android:background="@color/card">
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/mrWhite"
+                android:minHeight="48dp"
+                android:text="@string/mr_white" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mr_help"
+                android:textAppearance="@style/BodyCopy" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pending"
+            android:textAppearance="@style/BodyCopy"
+            android:layout_marginTop="24dp" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
