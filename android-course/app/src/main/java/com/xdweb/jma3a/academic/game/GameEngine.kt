@@ -421,12 +421,15 @@ class GameRound internal constructor(
     private fun normalizeGuess(value: String): String {
         val decomposed = Normalizer.normalize(value.trim(), Normalizer.Form.NFKD).lowercase(Locale.ROOT)
         val cleaned = buildString {
-            decomposed.codePoints().forEach { codePoint ->
+            var index = 0
+            while (index < decomposed.length) {
+                val codePoint = Character.codePointAt(decomposed, index)
                 val type = Character.getType(codePoint)
                 val isMark = type == Character.NON_SPACING_MARK.toInt() ||
                     type == Character.COMBINING_SPACING_MARK.toInt() ||
                     type == Character.ENCLOSING_MARK.toInt()
                 if (!isMark && codePoint != 0x0640) appendCodePoint(codePoint)
+                index += Character.charCount(codePoint)
             }
         }
         return cleaned.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
