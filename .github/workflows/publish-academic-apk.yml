@@ -1,0 +1,74 @@
+name: Publish Jma3a Academic Android APK
+
+on:
+  push:
+    branches:
+      - academic/final-qa
+    paths:
+      - .github/workflows/publish-academic-apk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-jma3a-academic-apk
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Build, verify, publish test APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tested Android branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            android-course/**/*.gradle.kts
+            android-course/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required Android packages
+        run: sdkmanager --install "platforms;android-35" "build-tools;34.0.0" "platform-tools"
+
+      - name: Test, build and lint
+        working-directory: android-course
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug
+
+      - name: Verify APK and capture SHA-256
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="android-course/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$apk"
+          sha256sum "$apk" | tee apk-sha256.txt
+          checksum="$(sha256sum "$apk" | cut -d' ' -f1)"
+          echo "sha256=$checksum" >> "$GITHUB_OUTPUT"
+
+      - name: Publish public GitHub prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_SHA256: ${{ steps.verify.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          tag="jma3a-academic-v0.1-preview"
+          apk="android-course/app/build/outputs/apk/debug/app-debug.apk"
+          printf 'Jma3a Academic Android test build (Kotlin/XML).\n\nThis is a DEBUG APK for sideloading and university testing, not a Play Store release. A real-device test has not yet been confirmed.\n\nBuilt from commit: %s\nSHA-256 (GitHub Actions build): %s\n' "$GITHUB_SHA" "$APK_SHA256" > release-notes.md
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk#Jma3a-Academic-v0.1-debug.apk" --clobber
+            gh release edit "$tag" --notes-file release-notes.md --prerelease
+          else
+            gh release create "$tag" "$apk#Jma3a-Academic-v0.1-debug.apk" --target "$GITHUB_SHA" --title "Jma3a Academic v0.1 — Android Test APK" --notes-file release-notes.md --prerelease
+          fi
