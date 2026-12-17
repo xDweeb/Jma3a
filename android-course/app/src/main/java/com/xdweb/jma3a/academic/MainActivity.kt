@@ -22,13 +22,28 @@ import com.xdweb.jma3a.academic.setup.GameMode
 import com.xdweb.jma3a.academic.setup.NameError
 import com.xdweb.jma3a.academic.setup.PartySetup
 import com.xdweb.jma3a.academic.ui.PlayerAdapter
+import com.xdweb.jma3a.academic.data.AppearanceMode
+import com.xdweb.jma3a.academic.data.AppLanguage
+import com.xdweb.jma3a.academic.data.GameHistoryEntry
+import com.xdweb.jma3a.academic.data.OfflineWordContentRepository
+import com.xdweb.jma3a.academic.data.SharedPreferencesSettingsRepository
+import com.xdweb.jma3a.academic.data.SqliteGameHistoryRepository
+import com.xdweb.jma3a.academic.data.SqlitePlayerRepository
+import com.xdweb.jma3a.academic.integration.CoreGameBridge
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
-    private enum class Screen { HOME, PLAYERS, MODES, OPTIONS, GAME }
+    private enum class Screen { HOME, PLAYERS, MODES, OPTIONS, GAME, SETTINGS, HISTORY }
     private lateinit var game: com.xdweb.jma3a.academic.ui.GameplayState
 
     private lateinit var shell: ActivityMainBinding
     private val setup = PartySetup()
+    private var playersLoaded = false
     private var screen = Screen.HOME
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
@@ -48,7 +63,11 @@ class MainActivity : AppCompatActivity() {
                 else show(Screen.MODES)
                 return
             }
-            show(if (screen == Screen.MODES) Screen.PLAYERS else Screen.HOME)
+            show(when (screen) {
+                Screen.MODES -> Screen.PLAYERS
+                Screen.SETTINGS, Screen.HISTORY -> Screen.HOME
+                else -> Screen.HOME
+            })
         }
     }
 
@@ -56,6 +75,12 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         game = androidx.lifecycle.ViewModelProvider(this)[com.xdweb.jma3a.academic.ui.GameplayState::class.java]
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        if (game.settingsRepository == null) {
+            game.settingsRepository = SharedPreferencesSettingsRepository(applicationContext)
+            game.playerRepository = SqlitePlayerRepository(applicationContext)
+            game.historyRepository = SqliteGameHistoryRepository(applicationContext)
+        }
+        applySavedSettings()
         WindowCompat.setDecorFitsSystemWindows(window, false)
         shell = ActivityMainBinding.inflate(layoutInflater)
         setContentView(shell.root)
@@ -76,6 +101,12 @@ class MainActivity : AppCompatActivity() {
             setup.setMrWhite(state.getBoolean("mrWhite"))
             screen = Screen.entries.find { it.name == state.getString("screen") } ?: Screen.HOME
         }
+        playersLoaded = savedInstanceState != null && game.rosterHydrated
+        if (savedInstanceState != null && !game.rosterHydrated && setup.players.isNotEmpty()) {
+            game.rosterHydrated = true
+            playersLoaded = true
+        }
+        loadCoreAndPlayers()
         if (screen == Screen.GAME && game.session?.activeRound == null) {
             screen = Screen.HOME
             android.widget.Toast.makeText(this, R.string.recovery, android.widget.Toast.LENGTH_LONG).show()
@@ -89,6 +120,72 @@ class MainActivity : AppCompatActivity() {
         outState.putString("screen", screen.name)
         outState.putString("mode", setup.mode.name)
         outState.putBoolean("mrWhite", setup.includeMrWhite)
+    }
+
+    private fun applySavedSettings() {
+        val settings = checkNotNull(game.settingsRepository).getSettings()
+        val mode = when (settings.appearance) {
+            AppearanceMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            AppearanceMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+            AppearanceMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
+        }
+        if (AppCompatDelegate.getDefaultNightMode() != mode) AppCompatDelegate.setDefaultNightMode(mode)
+        val currentLocales = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        if (currentLocales != settings.language.code) {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(settings.language.code))
+        }
+    }
+
+    private fun loadCoreAndPlayers() {
+        if (game.bridge == null) {
+            lifecycleScope.launch {
+                try {
+                    val content = withContext(Dispatchers.IO) {
+                        OfflineWordContentRepository.fromAssets(applicationContext)
+                    }
+                    game.contentRepository = content
+                    game.bridge = CoreGameBridge(
+                        contentRepository = content,
+                        historyRepository = game.historyRepository,
+                        settingsRepository = game.settingsRepository,
+                    )
+                    if (screen == Screen.OPTIONS) show(Screen.OPTIONS)
+                } catch (error: Exception) {
+                    android.widget.Toast.makeText(
+                        this@MainActivity,
+                        getString(R.string.content_load_error, error.message ?: ""),
+                        android.widget.Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+        }
+        if (!game.rosterHydrated) {
+            lifecycleScope.launch {
+                try {
+                    val savedPlayers = checkNotNull(game.playerRepository).loadPlayers()
+                    if (setup.players.isEmpty()) savedPlayers.forEach(setup::add)
+                    game.rosterHydrated = true
+                    playersLoaded = true
+                    if (screen == Screen.PLAYERS) show(Screen.PLAYERS)
+                } catch (error: Exception) {
+                    android.widget.Toast.makeText(
+                        this@MainActivity,
+                        getString(R.string.player_load_error),
+                        android.widget.Toast.LENGTH_LONG,
+                    ).show()
+                    game.rosterHydrated = true
+                    playersLoaded = true
+                    if (screen == Screen.PLAYERS) show(Screen.PLAYERS)
+                }
+            }
+        } else {
+            playersLoaded = true
+        }
+    }
+
+    private fun persistRoster() {
+        if (!game.rosterHydrated) return
+        game.persistRoster(setup.players)
     }
 
     private fun show(next: Screen) {
@@ -105,9 +202,23 @@ class MainActivity : AppCompatActivity() {
         when (next) {
             Screen.OPTIONS -> renderOptions()
             Screen.GAME -> renderGame()
+            Screen.SETTINGS -> renderSettings()
+            Screen.HISTORY -> renderHistory()
             Screen.HOME -> {
                 val home = ScreenHomeBinding.inflate(layoutInflater, shell.content, true)
                 home.play.setOnClickListener { show(Screen.PLAYERS) }
+                val actions = home.root.getChildAt(0) as android.view.ViewGroup
+                actions.addView(com.google.android.material.button.MaterialButton(this).apply {
+                    setText(R.string.settings)
+                    setOnClickListener { show(Screen.SETTINGS) }
+                })
+                actions.addView(com.google.android.material.button.MaterialButton(this).apply {
+                    setText(R.string.history)
+                    setOnClickListener {
+                        game.historyLoaded = false
+                        show(Screen.HISTORY)
+                    }
+                })
             }
             Screen.PLAYERS -> bindPlayers(ScreenPlayersBinding.inflate(layoutInflater, shell.content, true))
             Screen.MODES -> bindModes(ScreenModesBinding.inflate(layoutInflater, shell.content, true))
@@ -120,11 +231,14 @@ class MainActivity : AppCompatActivity() {
             val names = setup.players
             adapter.submitList(names)
             count.text = getString(R.string.roster, names.size)
-            chooseMode.isEnabled = setup.ready
+            chooseMode.isEnabled = playersLoaded && setup.ready
+            add.isEnabled = playersLoaded
+            nameInput.isEnabled = playersLoaded
         }
         adapter = PlayerAdapter { name ->
             setup.remove(name)
             refresh()
+            persistRoster()
         }
         playerList.layoutManager = LinearLayoutManager(this@MainActivity)
         playerList.adapter = adapter
@@ -136,6 +250,7 @@ class MainActivity : AppCompatActivity() {
                 null -> {
                     nameInput.text?.clear()
                     refresh()
+                    persistRoster()
                     null
                 }
             }
@@ -202,14 +317,24 @@ class MainActivity : AppCompatActivity() {
                 }
                 1 -> {
                     gameText.setText(R.string.categories_label)
-                    choice(getString(R.string.all_categories), game.options.selectedCategories.isEmpty()) {
+                    val content = game.contentRepository
+                    val categoryIds = content?.getCategories()?.map { it.id }.orEmpty()
+                    val selectedAll = game.options.selectedCategories.isEmpty() ||
+                        game.options.selectedCategories.contains("global")
+                    val allCategory = content?.getAllCategory()
+                    val allLabel = allCategory?.let {
+                        "${it.emoji} ${it.labelFor(activeLanguage())}"
+                    } ?: getString(R.string.all_categories)
+                    choice(allLabel, selectedAll) {
                         game.options = game.options.copy(selectedCategories = emptySet())
                     }
-                    for (category in game.provider.categories()) {
-                        choice(category, category in game.options.selectedCategories) {
+                    for (categoryId in categoryIds) {
+                        val category = checkNotNull(content).getCategory(categoryId)
+                        val label = "${category.emoji} ${category.labelFor(activeLanguage())}"
+                        choice(label, categoryId in game.options.selectedCategories) {
                             val selected = game.options.selectedCategories
                             game.options = game.options.copy(selectedCategories =
-                                if (category in selected) selected - category else selected + category)
+                                if (categoryId in selected) selected - categoryId else selected + categoryId)
                         }
                     }
                 }
@@ -226,25 +351,48 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 3 -> {
+                    val categorySummary = if (game.options.selectedCategories.isEmpty()) {
+                        game.contentRepository?.getAllCategory()?.let {
+                            "${it.emoji} ${it.labelFor(activeLanguage())}"
+                        } ?: getString(R.string.all_categories)
+                    } else {
+                        game.options.selectedCategories.joinToString(", ") { categoryId ->
+                            val category = checkNotNull(game.contentRepository).getCategory(categoryId)
+                            "${category.emoji} ${category.labelFor(activeLanguage())}"
+                        }
+                    }
                     gameText.text = getString(R.string.roster, setup.players.size) + "\n" +
                         getString(if (setup.mode == GameMode.CLASSIC) R.string.classic else R.string.undercover) +
                         (if (setup.includeMrWhite) " + " + getString(R.string.mr_white) else "") +
                         "\n" + getString(if (game.options.playStyle == PlayStyle.QUESTIONS) R.string.questions else R.string.one_word) +
-                        "\n" + game.options.selectedCategories.ifEmpty { setOf(getString(R.string.all_categories)) }.joinToString(", ") +
+                        "\n" + categorySummary +
                         "\n" + getString(R.string.outsider_summary, game.options.outsiderCount) +
-                        "\n\n" + getString(R.string.content_status)
+                        "\n\n" + getString(
+                            if (game.contentRepository != null) R.string.content_ready
+                            else R.string.content_loading,
+                        )
                 }
             }
             gameAction.setText(if (game.step == 3) R.string.start_round else R.string.continue_game)
             gameAction.setOnClickListener {
                 if (game.step < 3) { game.step++; show(Screen.OPTIONS) }
                 else {
-                    val words = game.provider.nextWords(setup.mode, game.options.selectedCategories)
-                    if (words == null) gameText.setText(R.string.unavailable)
-                    else {
-                        game.session = GameSession(setup.snapshot(), game.options)
-                        game.session!!.startRound(words)
-                        show(Screen.GAME)
+                    val bridge = game.bridge
+                    if (bridge == null) {
+                        gameText.setText(R.string.content_loading)
+                    } else {
+                        try {
+                            val started = bridge.startSession(
+                                setup = setup.snapshot(),
+                                playStyle = game.options.playStyle,
+                                selectedCategories = game.options.selectedCategories,
+                                outsiderCount = game.options.outsiderCount,
+                            )
+                            game.session = started.session
+                            show(Screen.GAME)
+                        } catch (error: IllegalArgumentException) {
+                            gameText.text = getString(R.string.unavailable) + "\n" + error.message.orEmpty()
+                        }
                     }
                 }
             }
@@ -267,9 +415,7 @@ class MainActivity : AppCompatActivity() {
         val session = game.session ?: return
         val round = session.activeRound ?: return
         val state = round.state
-        val language = androidx.core.os.ConfigurationCompat.getLocales(resources.configuration)[0]!!.language.let {
-            if (it in GameLanguages.codes) it else "en"
-        }
+        val language = activeLanguage()
         val view = ScreenGameBinding.inflate(layoutInflater, shell.content, true)
         with(view) {
             guess.isVisible = false
@@ -339,6 +485,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 RoundPhase.COMPLETE -> {
+                    game.recordCompletedRound(round)
                     val result = state.outcome!!
                     gameTitle.setText(when (result.winner) {
                         WinningSide.GROUP -> R.string.group_win
@@ -365,9 +512,13 @@ class MainActivity : AppCompatActivity() {
                             player + " · " + getString(label) + " · " + result.voteTotals.getValue(player)
                         } + "\n\n" + getString(R.string.score_line, session.score.group, session.score.hidden)
                     action(R.string.replay) {
-                        val words = game.provider.nextWords(session.setup.mode, session.options.selectedCategories)
-                        if (words != null) { session.replay(words); show(Screen.GAME) }
-                        else { gameAction.isEnabled = true; gameText.setText(R.string.unavailable) }
+                        try {
+                            checkNotNull(game.bridge).replayRound(session)
+                            show(Screen.GAME)
+                        } catch (error: Exception) {
+                            gameAction.isEnabled = true
+                            gameText.text = getString(R.string.unavailable) + "\n" + error.message.orEmpty()
+                        }
                     }
                     gameSecondary.isVisible = true
                     gameSecondary.setText(R.string.new_game)
@@ -380,6 +531,127 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun activeLanguage(): String =
+        game.bridge?.activeLanguageCode() ?: game.settingsRepository?.getLanguage()?.code ?: "ar"
+
+    private fun renderSettings() {
+        val view = ScreenGameBinding.inflate(layoutInflater, shell.content, true)
+        with(view) {
+            gameTitle.setText(R.string.settings)
+            gameText.setText(R.string.settings_description)
+            guess.isVisible = false
+            gameSecondary.isVisible = false
+            gameHub.isVisible = false
+            gameAction.isVisible = false
+            val settings = checkNotNull(game.settingsRepository)
+            val currentLanguage = settings.getLanguage()
+            val languageLabels = mapOf(
+                AppLanguage.AR to "العربية",
+                AppLanguage.FR to "Français",
+                AppLanguage.EN to "English",
+                AppLanguage.IT to "Italiano",
+            )
+            AppLanguage.entries.forEach { language ->
+                val item = com.google.android.material.radiobutton.MaterialRadioButton(this@MainActivity)
+                item.text = languageLabels.getValue(language)
+                item.isChecked = language == currentLanguage
+                item.minHeight = (48 * resources.displayMetrics.density).toInt()
+                item.setOnClickListener {
+                    settings.setLanguage(language)
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.code))
+                }
+                targets.addView(item)
+            }
+            val appearance = settings.getAppearance()
+            listOf(
+                AppearanceMode.SYSTEM to R.string.theme_system,
+                AppearanceMode.LIGHT to R.string.theme_light,
+                AppearanceMode.DARK to R.string.theme_dark,
+            ).forEach { (mode, label) ->
+                val item = com.google.android.material.radiobutton.MaterialRadioButton(this@MainActivity)
+                item.setText(label)
+                item.isChecked = mode == appearance
+                item.minHeight = (48 * resources.displayMetrics.density).toInt()
+                item.setOnClickListener {
+                    settings.setAppearance(mode)
+                    val nightMode = when (mode) {
+                        AppearanceMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                        AppearanceMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+                        AppearanceMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
+                    }
+                    AppCompatDelegate.setDefaultNightMode(nightMode)
+                }
+                targets.addView(item)
+            }
+            val sound = com.google.android.material.checkbox.MaterialCheckBox(this@MainActivity)
+            sound.setText(R.string.sound_effects)
+            sound.isChecked = settings.isSoundEffectsEnabled()
+            sound.minHeight = (48 * resources.displayMetrics.density).toInt()
+            sound.setOnCheckedChangeListener { _, enabled -> settings.setSoundEffectsEnabled(enabled) }
+            targets.addView(sound)
+        }
+    }
+
+    private fun renderHistory() {
+        val view = ScreenGameBinding.inflate(layoutInflater, shell.content, true)
+        with(view) {
+            gameTitle.setText(R.string.history)
+            guess.isVisible = false
+            targets.isVisible = false
+            gameAction.isVisible = false
+            gameSecondary.isVisible = false
+            gameHub.isVisible = true
+            gameHub.setText(R.string.back_to_home)
+            gameHub.setOnClickListener { show(Screen.HOME) }
+            gameText.setText(if (game.historyEntries.isEmpty()) R.string.history_empty else R.string.history_loading)
+        }
+        if (game.historyLoaded) {
+            renderHistoryEntries(view)
+            return
+        }
+        game.historyLoaded = true
+        lifecycleScope.launch {
+            try {
+                game.awaitHistoryWrite()
+                game.historyEntries = checkNotNull(game.historyRepository).listNewestFirst()
+                if (screen == Screen.HISTORY) {
+                    val refreshed = ScreenGameBinding.bind(shell.content.getChildAt(0))
+                    renderHistoryEntries(refreshed)
+                }
+            } catch (error: Exception) {
+                game.historyLoaded = false
+                if (screen == Screen.HISTORY) view.gameText.setText(R.string.history_load_error)
+            }
+        }
+    }
+
+    private fun renderHistoryEntries(view: ScreenGameBinding) {
+        if (game.historyEntries.isEmpty()) {
+            view.gameText.setText(R.string.history_empty)
+            return
+        }
+        val locale = activeLanguage()
+        val categoryLabels = checkNotNull(game.contentRepository)
+        view.gameText.text = game.historyEntries.joinToString("\n\n") { entry: GameHistoryEntry ->
+            val date = android.text.format.DateFormat.getMediumDateFormat(this@MainActivity)
+                .format(entry.playedAtEpochMillis)
+            val mode = getString(if (entry.mode == GameMode.CLASSIC) R.string.classic else R.string.undercover)
+            val result = when (entry.winningSide) {
+                com.xdweb.jma3a.academic.data.WinningSide.GROUP -> getString(R.string.group_win)
+                com.xdweb.jma3a.academic.data.WinningSide.HIDDEN -> getString(R.string.hidden_win)
+                com.xdweb.jma3a.academic.data.WinningSide.TIE -> getString(R.string.tie_result)
+            }
+            getString(
+                R.string.history_entry,
+                date,
+                mode,
+                entry.playerCount,
+                categoryLabels.getCategoryLabel(entry.selectedCategoryId, locale),
+                result,
+            )
         }
     }
 }

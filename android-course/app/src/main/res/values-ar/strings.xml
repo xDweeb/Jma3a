@@ -24,7 +24,7 @@
   <string name="pending">الجولات غادي يتزادو فالمرحلة الجاية.</string>
   <string name="back">رجوع</string>
   <string name="continue_game">كمل</string>
-  <string name="unavailable">المحتوى بلا إنترنت باقي كيتوجد.</string>
+  <string name="unavailable">ما كايناش كلمات بلا إنترنت لهاد الاختيار.</string>
   <string name="pass_phone">دوز التلفون لـ %1$s</string>
   <string name="reveal_secret">كشف الكلمة ديالي</string>
   <string name="hide_next">خبي ودوز</string>
@@ -67,5 +67,20 @@
   <string name="outsider_count">جوج دخلاء خاصهم ستة لاعبين. مستر وايت مع أندركوفر واحد.</string>
   <string name="outsider_summary">الدخلاء %1$d</string>
   <string name="start_round">بدا الجولة</string>
-  <string name="content_status">المحتوى بلا إنترنت باقي كيتوجد</string>
+  <string name="content_ready">الكلمات بلا إنترنت واجدة</string>
+  <string name="content_loading">كنحملو الكلمات بلا إنترنت…</string>
+  <string name="content_load_error">ما قدرناش نحملو الكلمات: %1$s</string>
+  <string name="player_load_error">ما قدرناش نحملو اللاعبين المحفوظين.</string>
+  <string name="history_load_error">ما قدرناش نحملو سجل اللعب.</string>
+  <string name="settings">الإعدادات</string>
+  <string name="settings_description">اللغة والمظهر والصوت</string>
+  <string name="history">سجل اللعب</string>
+  <string name="history_empty">ما كايناش جولات سالاو.</string>
+  <string name="history_loading">كنحملو سجل اللعب…</string>
+  <string name="history_entry">%1$s · %2$s · %3$d لاعبين · %4$s · %5$s</string>
+  <string name="back_to_home">رجوع للرئيسية</string>
+  <string name="theme_system">مظهر النظام</string>
+  <string name="theme_light">مظهر فاتح</string>
+  <string name="theme_dark">مظهر داكن</string>
+  <string name="sound_effects">تفعيل المؤثرات الصوتية</string>
 </resources>
