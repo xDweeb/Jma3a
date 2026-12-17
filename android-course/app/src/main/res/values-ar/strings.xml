@@ -58,14 +58,15 @@
   <string name="outsider">الدخيل</string>
   <string name="undercover_role">أندركوفر</string>
   <string name="mr_white_role">مستر وايت</string>
-  <string name="setup_step">الإعداد · %1$d / 4</string>
+  <string name="setup_step">الخطوة %1$d من 4</string>
+  <string name="setup_step_progress">الخطوة %1$d من %2$d</string>
   <string name="discussion_style">اختار أسلوب النقاش</string>
   <string name="questions">أسئلة</string>
   <string name="one_word">تلميح بكلمة</string>
   <string name="categories_label">اختار الأصناف</string>
   <string name="all_categories">جميع الأصناف</string>
   <string name="outsider_count">جوج دخلاء خاصهم ستة لاعبين. مستر وايت مع أندركوفر واحد.</string>
-  <string name="outsider_summary">الدخلاء %1$d</string>
+  <string name="outsider_summary">الدخلاء: %1$d</string>
   <string name="start_round">بدا الجولة</string>
   <string name="content_ready">الكلمات بلا إنترنت واجدة</string>
   <string name="content_loading">كنحملو الكلمات بلا إنترنت…</string>
@@ -78,7 +79,7 @@
   <string name="settings">الإعدادات</string>
   <string name="settings_description">اللغة والمظهر والصوت والاهتزاز</string>
   <string name="history">سجل اللعب</string>
-  <string name="history_empty">ما كايناش جولات سالاو.</string>
+  <string name="history_empty">مازال ما كايناش جولات مسجلة.</string>
   <string name="history_loading">كنحملو سجل اللعب…</string>
   <string name="history_entry">%1$s · %2$s · %3$d لاعبين · %4$s · %5$s</string>
   <string name="back_to_home">رجوع للرئيسية</string>
@@ -109,9 +110,38 @@
   <string name="voter_progress">المصوت %1$d من %2$d</string>
   <string name="selected_categories_count">مختارين %1$d أصناف</string>
   <string name="quick_rules_title">كيفاش تلعب Intrus</string>
-  <string name="quick_rules_cta">3+ لاعبين · دوز التلفون · بلا إنترنت</string>
+  <string name="quick_rules_cta">3 لاعبين فأكثر · دوز التلفون · بلا إنترنت</string>
   <string name="quick_rules_body">1. دوزو التلفون باش كل واحد يشوف كلمتو فالسر.\n\n2. تبادلو الأسئلة أو التلميحات بلا ما تفضحو الكلمة.\n\n3. صوتو جميع باش تصيدو الدخيل قبل ما يندمج معاكم.</string>
   <string name="got_it">مفهوم</string>
   <string name="mr_white_badge">الفرصة الأخيرة · مستر وايت</string>
   <string name="privacy_protected_note">التصوير محجوب مادام الأسرار مفتوحة</string>
+  <string name="history_entry_v2">%1$s · %2$s · %3$s · %4$s · %5$s</string>
+  <string name="a11y_score_line">النتيجة: الجماعة %1$d، المخبيين %2$d</string>
+  <string name="a11y_history_entry">تلعبت بتاريخ %1$s، طريقة %2$s، %3$s، الصنف %4$s، النتيجة %5$s</string>
+  <string name="a11y_player_position">%1$s، اللاعب %2$d من %3$d</string>
+  <string name="a11y_setup_progress">تقدم الإعداد: الخطوة %1$d من %2$d</string>
+  <plurals name="players_count">
+    <item quantity="zero">%1$d لاعب</item>
+    <item quantity="one">لاعب واحد (%1$d)</item>
+    <item quantity="two">لاعبان (%1$d)</item>
+    <item quantity="few">%1$d لاعبين</item>
+    <item quantity="many">%1$d لاعبًا</item>
+    <item quantity="other">%1$d لاعب</item>
+  </plurals>
+  <plurals name="vote_count">
+    <item quantity="zero">%1$d أصوات</item>
+    <item quantity="one">صوت واحد (%1$d)</item>
+    <item quantity="two">صوتان (%1$d)</item>
+    <item quantity="few">%1$d أصوات</item>
+    <item quantity="many">%1$d صوتًا</item>
+    <item quantity="other">%1$d صوت</item>
+  </plurals>
+  <plurals name="selected_categories">
+    <item quantity="zero">%1$d أصناف مختارة</item>
+    <item quantity="one">صنف واحد مختار (%1$d)</item>
+    <item quantity="two">صنفان مختاران (%1$d)</item>
+    <item quantity="few">%1$d أصناف مختارة</item>
+    <item quantity="many">%1$d صنفًا مختارًا</item>
+    <item quantity="other">%1$d صنف مختار</item>
+  </plurals>
 </resources>

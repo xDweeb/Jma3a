@@ -58,7 +58,7 @@
 <string name="outsider">Outsider</string>
 <string name="undercover_role">Undercover</string>
 <string name="mr_white_role">Mr White</string>
-<string name="setup_step">Round setup · %1$d / 4</string><string name="discussion_style">Choose a discussion style</string><string name="questions">Questions</string><string name="one_word">One-word hint</string><string name="categories_label">Choose categories</string><string name="all_categories">All categories</string><string name="outsider_count">Two outsiders require six players. Mr White uses one Undercover.</string><string name="outsider_summary">Outsiders %1$d</string><string name="start_round">Start round</string>
+<string name="setup_step">Round setup · Step %1$d of 4</string><string name="setup_step_progress">Step %1$d of %2$d</string><string name="discussion_style">Choose a discussion style</string><string name="questions">Questions</string><string name="one_word">One-word hint</string><string name="categories_label">Choose categories</string><string name="all_categories">All categories</string><string name="outsider_count">Two outsiders require six players. Mr White uses one Undercover.</string><string name="outsider_summary">Outsiders: %1$d</string><string name="start_round">Start round</string>
 <string name="content_ready">Offline words ready</string><string name="content_loading">Loading offline words…</string><string name="content_load_error">Could not load offline words: %1$s</string><string name="retry">Retry</string><string name="player_load_error">Could not load saved players.</string><string name="player_save_error">Could not save the player list.</string><string name="history_save_error">Could not save this result to history.</string><string name="history_load_error">Could not load game history.</string>
 <string name="settings">Settings</string><string name="settings_description">Language, theme, sound, and haptics</string><string name="history">Game history</string><string name="history_empty">No completed games yet.</string><string name="history_loading">Loading history…</string><string name="history_entry">%1$s · %2$s · %3$d players · %4$s · %5$s</string><string name="back_to_home">Back to home</string>
 <string name="theme_system">System theme</string><string name="theme_light">Light theme</string><string name="theme_dark">Dark theme</string>
@@ -91,4 +91,21 @@
 <string name="got_it">Got it</string>
 <string name="mr_white_badge">Last chance · Mr White</string>
 <string name="privacy_protected_note">Screen capture blocked while secrets are active</string>
+<string name="history_entry_v2">%1$s · %2$s · %3$s · %4$s · %5$s</string>
+<string name="a11y_score_line">Score: Group %1$d, Hidden %2$d</string>
+<string name="a11y_history_entry">Played on %1$s, %2$s mode, %3$s, category %4$s, result %5$s</string>
+<string name="a11y_player_position">%1$s, player %2$d of %3$d</string>
+<string name="a11y_setup_progress">Setup progress: step %1$d of %2$d</string>
+<plurals name="players_count">
+    <item quantity="one">%1$d player</item>
+    <item quantity="other">%1$d players</item>
+</plurals>
+<plurals name="vote_count">
+    <item quantity="one">%1$d vote</item>
+    <item quantity="other">%1$d votes</item>
+</plurals>
+<plurals name="selected_categories">
+    <item quantity="one">%1$d category selected</item>
+    <item quantity="other">%1$d categories selected</item>
+</plurals>
 </resources>
