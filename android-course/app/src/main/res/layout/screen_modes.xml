@@ -36,11 +36,14 @@
                 android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_choice_card"
                 android:buttonTint="@color/primary"
-                android:minHeight="60dp"
+                android:minHeight="64dp"
                 android:paddingStart="16dp"
+                android:paddingTop="10dp"
                 android:paddingEnd="16dp"
+                android:paddingBottom="10dp"
                 android:text="@string/classic"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textSize="18sp"
                 android:textColor="@color/ink" />
 
             <TextView
@@ -59,11 +62,14 @@
                 android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_choice_card"
                 android:buttonTint="@color/primary"
-                android:minHeight="60dp"
+                android:minHeight="64dp"
                 android:paddingStart="16dp"
+                android:paddingTop="10dp"
                 android:paddingEnd="16dp"
+                android:paddingBottom="10dp"
                 android:text="@string/undercover"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textSize="18sp"
                 android:textColor="@color/ink" />
 
             <TextView

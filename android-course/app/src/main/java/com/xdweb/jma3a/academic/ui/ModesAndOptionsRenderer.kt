@@ -2,11 +2,14 @@ package com.xdweb.jma3a.academic.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.RadioGroup
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.radiobutton.MaterialRadioButton
 import com.xdweb.jma3a.academic.R
 import com.xdweb.jma3a.academic.databinding.ScreenGameBinding
 import com.xdweb.jma3a.academic.databinding.ScreenModesBinding
@@ -92,16 +95,22 @@ internal class ModesAndOptionsRenderer(
         val dp = context.resources.displayMetrics.density
         fun dpPx(value: Int): Int = (value * dp).toInt()
 
-        val choiceWidgets = mutableListOf<MaterialCheckBox>()
-        fun choice(label: String, checked: Boolean, enabled: Boolean = true, change: () -> Unit) {
-            val item = MaterialCheckBox(context).apply {
+        fun choice(
+            label: String,
+            checked: Boolean,
+            enabled: Boolean = true,
+            exclusive: Boolean = false,
+            change: () -> Unit,
+        ) {
+            val item: CompoundButton = (if (exclusive) MaterialRadioButton(context) else MaterialCheckBox(context)).apply {
+                id = View.generateViewId()
                 text = label
                 isChecked = checked
                 isEnabled = enabled
-                minHeight = dpPx(58)
-                textSize = 16f
+                minHeight = dpPx(64)
+                textSize = 17f
                 setTextColor(ContextCompat.getColor(context, R.color.ink))
-                setPadding(dpPx(16), dpPx(10), dpPx(16), dpPx(10))
+                setPadding(dpPx(18), dpPx(10), dpPx(18), dpPx(10))
                 buttonTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.primary))
                 setBackgroundResource(R.drawable.bg_choice_card)
                 layoutParams = RadioGroup.LayoutParams(
@@ -119,17 +128,16 @@ internal class ModesAndOptionsRenderer(
                 change()
                 onRefreshStep()
             }
-            choiceWidgets.add(item)
             targets.addView(item)
         }
 
         when (game.step) {
             0 -> {
                 gameText.setText(R.string.discussion_style)
-                choice(context.getString(R.string.questions), game.options.playStyle == PlayStyle.QUESTIONS) {
+                choice(context.getString(R.string.questions), game.options.playStyle == PlayStyle.QUESTIONS, exclusive = true) {
                     game.options = game.options.copy(playStyle = PlayStyle.QUESTIONS)
                 }
-                choice(context.getString(R.string.one_word), game.options.playStyle == PlayStyle.ONE_WORD) {
+                choice(context.getString(R.string.one_word), game.options.playStyle == PlayStyle.ONE_WORD, exclusive = true) {
                     game.options = game.options.copy(playStyle = PlayStyle.ONE_WORD)
                 }
             }
@@ -171,13 +179,14 @@ internal class ModesAndOptionsRenderer(
                     game.options = game.options.copy(outsiderCount = 1)
                 }
                 gameText.setText(R.string.outsider_count)
-                choice(context.getString(R.string.outsider_summary, 1), game.options.outsiderCount == 1) {
+                choice(context.getString(R.string.outsider_summary, 1), game.options.outsiderCount == 1, exclusive = true) {
                     game.options = game.options.copy(outsiderCount = 1)
                 }
                 choice(
                     context.getString(R.string.outsider_summary, 2),
                     game.options.outsiderCount == 2,
                     setup.players.size >= 6 && !setup.includeMrWhite,
+                    exclusive = true,
                 ) {
                     game.options = game.options.copy(outsiderCount = 2)
                 }
