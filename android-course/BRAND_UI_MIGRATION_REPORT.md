@@ -59,6 +59,11 @@ The reference-to-screen mapping is documented in `BRAND_UI_REFERENCE_MAP.md`.
 
 The APK is a debug academic build, not a Play Store release.
 
+The hosted tag build produced the same package contents from the tagged implementation commit, with its own uploaded-APK checksum:
+
+- Hosted APK size: 6,402,510 bytes
+- Hosted APK SHA-256: `b243c5a0bb1fdb4fce69cf397471c6584f66ab54fbaa501a5bb22aedaa93bc62`
+
 ## 7. Screenshot comparison
 
 No emulator or real device was available, so no screenshot capture or pixel comparison was performed. `DEVICE_QA_CHECKLIST.md` contains the required on-phone visual and interaction sign-off.
@@ -74,4 +79,4 @@ No emulator or real device was available, so no screenshot capture or pixel comp
 
 The tag-triggered workflow `.github/workflows/publish-academic-brand-apk.yml` builds tests/lint/APK and publishes asset `Jma3a-Academic-v0.2-brand-debug.apk` to the public prerelease tag `jma3a-academic-v0.2-brand-preview`. The release workflow must only be considered published after the GitHub tag run finishes and the uploaded asset is visible.
 
-GitHub APK download URL: to be confirmed after release asset existence is verified.
+GitHub APK download URL: https://github.com/xDweeb/Jma3a/releases/download/jma3a-academic-v0.2-brand-preview/app-debug.apk

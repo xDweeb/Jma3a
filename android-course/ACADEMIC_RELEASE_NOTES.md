@@ -5,8 +5,9 @@
 - **File:** `app/build/outputs/apk/debug/app-debug.apk`
 - **Package:** `com.xdweb.jma3a.academic`
 - **Version:** `0.2` (version code `2`)
-- **SHA-256:** `e67ad2f1329c9803611945f825c3b971d73cb179251a333203dd1ef65987e7bb`
-- **Size:** 6,402,509 bytes
+- **Hosted APK SHA-256:** `b243c5a0bb1fdb4fce69cf397471c6584f66ab54fbaa501a5bb22aedaa93bc62`
+- **Hosted APK size:** 6,402,510 bytes
+- **Download:** https://github.com/xDweeb/Jma3a/releases/download/jma3a-academic-v0.2-brand-preview/app-debug.apk
 
 Install on a connected Android phone (API 23 or newer) using:
 
