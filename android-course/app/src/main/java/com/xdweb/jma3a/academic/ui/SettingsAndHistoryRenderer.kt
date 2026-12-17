@@ -1,7 +1,6 @@
 package com.xdweb.jma3a.academic.ui
 
 import android.content.Context
-import android.text.format.DateFormat
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -10,6 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -59,7 +59,10 @@ internal class SettingsAndHistoryRenderer(
                 textSize = 17f
                 setTextColor(ContextCompat.getColor(context, R.color.primary))
                 setPadding(dpPx(4), dpPx(14), dpPx(4), dpPx(6))
+                textDirection = View.TEXT_DIRECTION_LOCALE
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             }
+            ViewCompat.setAccessibilityHeading(heading, true)
             targets.addView(heading)
             return RadioGroup(context).apply {
                 orientation = RadioGroup.VERTICAL
@@ -145,7 +148,10 @@ internal class SettingsAndHistoryRenderer(
             textSize = 17f
             setTextColor(ContextCompat.getColor(context, R.color.primary))
             setPadding(dpPx(4), dpPx(14), dpPx(4), dpPx(6))
+            textDirection = View.TEXT_DIRECTION_LOCALE
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         }
+        ViewCompat.setAccessibilityHeading(feedbackHeading, true)
         targets.addView(feedbackHeading)
 
         fun switchCard(
@@ -174,6 +180,8 @@ internal class SettingsAndHistoryRenderer(
                 setText(helpRes)
                 textSize = 14f
                 setTextColor(ContextCompat.getColor(context, R.color.ink_muted))
+                textDirection = View.TEXT_DIRECTION_LOCALE
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             }
             container.addView(toggle)
             container.addView(help)
@@ -257,8 +265,9 @@ internal class SettingsAndHistoryRenderer(
         gameCard.isVisible = false
 
         game.historyEntries.forEach { entry: GameHistoryEntry ->
-            val date = DateFormat.getMediumDateFormat(context).format(entry.playedAtEpochMillis)
+            val date = WesternDigits.formatMediumDate(context, entry.playedAtEpochMillis)
             val mode = context.getString(if (entry.mode == GameMode.CLASSIC) R.string.classic else R.string.undercover)
+            val playersLabel = WesternDigits.formatPlayersCount(context, entry.playerCount)
             val result = when (entry.winningSide) {
                 WinningSide.GROUP -> context.getString(R.string.group_win)
                 WinningSide.HIDDEN -> context.getString(R.string.hidden_win)
@@ -271,19 +280,36 @@ internal class SettingsAndHistoryRenderer(
                 }.getOrDefault(entry.selectedCategoryId)
             } ?: entry.selectedCategoryId
 
-            val summary = context.getString(
-                R.string.history_entry,
-                date,
-                mode,
-                entry.playerCount,
-                categoryLabel,
-                result,
+            val safeDate = WesternDigits.isolateForContext(context, date)
+            val safeMode = WesternDigits.isolateForContext(context, mode)
+            val safeCategory = WesternDigits.isolateForContext(context, categoryLabel)
+            val safeResult = WesternDigits.isolateForContext(context, result)
+
+            val summary = WesternDigits.formatString(
+                context,
+                R.string.history_entry_v2,
+                safeDate,
+                safeMode,
+                playersLabel,
+                safeCategory,
+                safeResult,
+            )
+            val spokenSummary = WesternDigits.formatString(
+                context,
+                R.string.a11y_history_entry,
+                safeDate,
+                safeMode,
+                playersLabel,
+                safeCategory,
+                safeResult,
             )
             val rowText = TextView(context).apply {
                 text = summary
                 textSize = 15f
                 setTextColor(ContextCompat.getColor(context, R.color.ink))
                 setPadding(dpPx(16), dpPx(16), dpPx(16), dpPx(16))
+                textDirection = View.TEXT_DIRECTION_LOCALE
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             }
             val accentColor = when (entry.winningSide) {
                 WinningSide.GROUP -> R.color.primary
@@ -295,6 +321,7 @@ internal class SettingsAndHistoryRenderer(
                 strokeColor = ContextCompat.getColor(context, accentColor)
                 strokeWidth = dpPx(1)
                 radius = dpPx(20).toFloat()
+                contentDescription = spokenSummary
                 addView(rowText)
             }
             targets.addView(

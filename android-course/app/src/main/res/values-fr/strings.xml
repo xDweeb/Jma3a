@@ -58,14 +58,15 @@
   <string name="outsider">Intrus</string>
   <string name="undercover_role">Undercover</string>
   <string name="mr_white_role">Mr White</string>
-  <string name="setup_step">Préparation · %1$d / 4</string>
+  <string name="setup_step">Préparation · Étape %1$d sur 4</string>
+  <string name="setup_step_progress">Étape %1$d sur %2$d</string>
   <string name="discussion_style">Choisissez le style</string>
   <string name="questions">Questions</string>
   <string name="one_word">Indice en un mot</string>
   <string name="categories_label">Choisissez les catégories</string>
   <string name="all_categories">Toutes les catégories</string>
   <string name="outsider_count">Deux intrus exigent six joueurs. Mr White utilise un Undercover.</string>
-  <string name="outsider_summary">Intrus %1$d</string>
+  <string name="outsider_summary">Intrus : %1$d</string>
   <string name="start_round">Commencer</string>
   <string name="content_ready">Mots hors ligne prêts</string>
   <string name="content_loading">Chargement des mots hors ligne…</string>
@@ -114,4 +115,24 @@
   <string name="got_it">Compris</string>
   <string name="mr_white_badge">Dernière chance · Mr White</string>
   <string name="privacy_protected_note">Captures bloquées pendant l’affichage des secrets</string>
+  <string name="history_entry_v2">%1$s · %2$s · %3$s · %4$s · %5$s</string>
+  <string name="a11y_score_line">Score : Groupe %1$d, Cachés %2$d</string>
+  <string name="a11y_history_entry">Partie du %1$s, mode %2$s, %3$s, catégorie %4$s, résultat %5$s</string>
+  <string name="a11y_player_position">%1$s, joueur %2$d sur %3$d</string>
+  <string name="a11y_setup_progress">Progression de la préparation : étape %1$d sur %2$d</string>
+  <plurals name="players_count">
+    <item quantity="one">%1$d joueur</item>
+    <item quantity="many">%1$d de joueurs</item>
+    <item quantity="other">%1$d joueurs</item>
+  </plurals>
+  <plurals name="vote_count">
+    <item quantity="one">%1$d vote</item>
+    <item quantity="many">%1$d de votes</item>
+    <item quantity="other">%1$d votes</item>
+  </plurals>
+  <plurals name="selected_categories">
+    <item quantity="one">%1$d catégorie choisie</item>
+    <item quantity="many">%1$d de catégories choisies</item>
+    <item quantity="other">%1$d catégories choisies</item>
+  </plurals>
 </resources>
