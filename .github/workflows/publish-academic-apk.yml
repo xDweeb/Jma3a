@@ -33,11 +33,11 @@ jobs:
             android-course/**/*.gradle.kts
             android-course/gradle/wrapper/gradle-wrapper.properties
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install required Android packages
-        run: sdkmanager --install "platforms;android-35" "build-tools;34.0.0" "platform-tools"
+      - name: Prepare Android SDK from hosted runner
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          sdkmanager --install "platforms;android-35" "build-tools;34.0.0" "platform-tools"
 
       - name: Test, build and lint
         working-directory: android-course
