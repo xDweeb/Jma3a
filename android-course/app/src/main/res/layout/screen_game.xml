@@ -1,0 +1,10 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:saveEnabled="false">
+<LinearLayout style="@style/PageColumn" android:layout_width="match_parent" android:layout_height="wrap_content">
+<TextView android:id="@+id/gameTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/PageTitle" android:saveEnabled="false"/>
+<TextView android:id="@+id/gameText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:textAppearance="@style/BodyCopy" android:saveEnabled="false"/>
+<RadioGroup android:id="@+id/targets" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+<com.google.android.material.textfield.TextInputEditText android:id="@+id/guess" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/guess_word" android:inputType="text" android:saveEnabled="false"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/gameAction" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/gameSecondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/gameHub" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/app_name"/>
+</LinearLayout></androidx.core.widget.NestedScrollView>
