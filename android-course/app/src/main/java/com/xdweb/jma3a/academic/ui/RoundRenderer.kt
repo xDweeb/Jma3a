@@ -79,12 +79,16 @@ internal class RoundRenderer(
         when (state.phase) {
             RoundPhase.REVEAL -> {
                 gameBadge.isVisible = true
-                gameBadge.text = context.getString(
-                    R.string.reveal_progress,
+                gameBadge.text = WesternDigits.formatRevealProgress(
+                    context,
                     state.revealIndex + 1,
                     state.players.size,
                 )
-                gameTitle.text = context.getString(R.string.pass_phone, state.currentPlayer)
+                gameTitle.text = WesternDigits.formatString(
+                    context,
+                    R.string.pass_phone,
+                    WesternDigits.isolateForContext(context, checkNotNull(state.currentPlayer)),
+                )
                 applyConcealedRevealAppearance(binding)
 
                 fun triggerReveal() {
@@ -190,12 +194,16 @@ internal class RoundRenderer(
             RoundPhase.VOTING -> {
                 val voter = state.nextVoter!!
                 gameBadge.isVisible = true
-                gameBadge.text = context.getString(
-                    R.string.voter_progress,
+                gameBadge.text = WesternDigits.formatVoterProgress(
+                    context,
                     state.votesSubmitted + 1,
                     state.players.size,
                 )
-                gameTitle.text = context.getString(R.string.pass_phone, voter)
+                gameTitle.text = WesternDigits.formatString(
+                    context,
+                    R.string.pass_phone,
+                    WesternDigits.isolateForContext(context, voter),
+                )
                 gameText.setText(R.string.vote_prompt)
                 action(R.string.ready_vote) {
                     sound.play(GameSound.TAP)
@@ -304,7 +312,7 @@ internal class RoundRenderer(
                 gameArt.isVisible = true
                 gameArt.setImageResource(R.drawable.intrus_emblem)
                 gameBadge.isVisible = true
-                gameBadge.text = context.getString(R.string.score_line, session.score.group, session.score.hidden)
+                gameBadge.text = WesternDigits.formatScoreLine(context, session.score.group, session.score.hidden)
                 if (firstCelebration) {
                     motion.animateScorePop(gameBadge)
                 }
@@ -338,10 +346,11 @@ internal class RoundRenderer(
                         RevealedRole.MR_WHITE -> R.string.mr_white_role
                     }
                     val row = TextView(context).apply {
-                        text = context.getString(
+                        text = WesternDigits.formatString(
+                            context,
                             R.string.result_player_line,
-                            player,
-                            context.getString(label),
+                            WesternDigits.isolateForContext(context, player),
+                            WesternDigits.isolateForContext(context, context.getString(label)),
                             result.voteTotals.getValue(player),
                         )
                         textSize = 16f

@@ -56,7 +56,7 @@ class V04ResponsiveSetupRegressionTest {
             activity.findViewById<EditText>(R.id.nameInput).setText(player)
             activity.findViewById<View>(R.id.add).performClick()
         }
-        assertEquals(activity.getString(R.string.roster, 3), activity.findViewById<TextView>(R.id.count).text.toString())
+        assertEquals(WesternDigits.formatPlayerRoster(activity, 3), activity.findViewById<TextView>(R.id.count).text.toString())
         continuePlayers.performClick()
         activity.findViewById<View>(R.id.continueModes).performClick()
 

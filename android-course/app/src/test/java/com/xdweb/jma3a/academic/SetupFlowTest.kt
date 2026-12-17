@@ -8,6 +8,7 @@ import android.widget.TextView
 import com.google.android.material.textfield.TextInputLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.xdweb.jma3a.academic.ui.WesternDigits
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,7 +49,7 @@ class SetupFlowTest {
         assertTrue((view(R.id.undercover) as RadioButton).isChecked)
         assertTrue((view(R.id.mrWhite) as MaterialSwitch).isChecked)
         controller.get().onBackPressedDispatcher.onBackPressed()
-        assertEquals(controller.get().getString(R.string.roster, 4), (view(R.id.count) as TextView).text)
+        assertEquals(WesternDigits.formatPlayerRoster(controller.get(), 4), (view(R.id.count) as TextView).text)
         controller.get().onBackPressedDispatcher.onBackPressed()
         assertTrue(view(R.id.play).isShown)
         controller.pause().stop().destroy()

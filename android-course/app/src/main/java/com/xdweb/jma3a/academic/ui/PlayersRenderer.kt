@@ -31,14 +31,14 @@ internal class PlayersRenderer(
         fun refresh() {
             val names = setup.players
             adapter.submitList(names)
-            count.text = context.getString(R.string.roster, names.size)
+            count.text = WesternDigits.formatPlayerRoster(context, names.size)
             emptyPlayersHint.isVisible = names.isEmpty()
             if (setup.ready) {
                 readinessBadge.setText(R.string.players_ready_badge)
                 readinessBadge.setTextColor(ContextCompat.getColor(context, R.color.primary))
             } else {
                 val missing = 3 - names.size
-                readinessBadge.text = context.getString(R.string.players_need_more, missing)
+                readinessBadge.text = WesternDigits.formatPlayersNeeded(context, missing)
                 readinessBadge.setTextColor(ContextCompat.getColor(context, R.color.tertiary))
             }
             chooseMode.isEnabled = playersLoaded && setup.ready

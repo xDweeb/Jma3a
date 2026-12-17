@@ -20,7 +20,7 @@ internal class HomeRenderer(
     ) = with(binding) {
         if (savedPlayerCount >= 3) {
             homeStatus.text = context.getString(R.string.offline_note) +
-                " · " + context.getString(R.string.roster, savedPlayerCount)
+                " · " + WesternDigits.formatPlayerRoster(context, savedPlayerCount)
         } else {
             homeStatus.setText(R.string.offline_note)
         }

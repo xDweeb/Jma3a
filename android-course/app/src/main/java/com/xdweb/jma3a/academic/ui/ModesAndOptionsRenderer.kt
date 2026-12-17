@@ -86,7 +86,7 @@ internal class ModesAndOptionsRenderer(
         gameProgress.isVisible = true
         gameProgress.max = 400
         motion.animateProgress(gameProgress, (game.step + 1) * 100)
-        gameTitle.text = context.getString(R.string.setup_step, game.step + 1)
+        gameTitle.text = WesternDigits.formatSetupStep(context, game.step)
 
         if (game.step == 1) {
             root.post { root.scrollTo(0, game.optionsScrollY) }
@@ -150,7 +150,7 @@ internal class ModesAndOptionsRenderer(
                     context.getString(R.string.categories_label)
                 } else {
                     context.getString(R.string.categories_label) + " · " +
-                        context.getString(R.string.selected_categories_count, game.options.selectedCategories.size)
+                        WesternDigits.formatSelectedCategoriesCount(context, game.options.selectedCategories.size)
                 }
                 val allCategory = content?.getAllCategory()
                 val allLabel = allCategory?.let {
@@ -179,11 +179,11 @@ internal class ModesAndOptionsRenderer(
                     game.options = game.options.copy(outsiderCount = 1)
                 }
                 gameText.setText(R.string.outsider_count)
-                choice(context.getString(R.string.outsider_summary, 1), game.options.outsiderCount == 1, exclusive = true) {
+                choice(WesternDigits.formatOutsiderSummary(context, 1), game.options.outsiderCount == 1, exclusive = true) {
                     game.options = game.options.copy(outsiderCount = 1)
                 }
                 choice(
-                    context.getString(R.string.outsider_summary, 2),
+                    WesternDigits.formatOutsiderSummary(context, 2),
                     game.options.outsiderCount == 2,
                     setup.players.size >= 6 && !setup.includeMrWhite,
                     exclusive = true,
@@ -206,14 +206,14 @@ internal class ModesAndOptionsRenderer(
                         "${category.emoji} ${category.labelFor(language)}"
                     }
                 }
-                gameText.text = context.getString(R.string.roster, setup.players.size) + "\n" +
+                gameText.text = WesternDigits.formatPlayerRoster(context, setup.players.size) + "\n" +
                     context.getString(if (setup.mode == GameMode.CLASSIC) R.string.classic else R.string.undercover) +
                     (if (setup.includeMrWhite) " + " + context.getString(R.string.mr_white) else "") +
                     "\n" + context.getString(
                         if (game.options.playStyle == PlayStyle.QUESTIONS) R.string.questions else R.string.one_word,
                     ) +
                     "\n" + categorySummary +
-                    "\n" + context.getString(R.string.outsider_summary, game.options.outsiderCount)
+                    "\n" + WesternDigits.formatOutsiderSummary(context, game.options.outsiderCount)
             }
         }
 

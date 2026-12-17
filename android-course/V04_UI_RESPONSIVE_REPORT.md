@@ -19,6 +19,7 @@
 ## Screen sizes evaluated
 
 - Automated Robolectric setup regression: 320 dp wide, 640 dp high, xxhdpi (customized density), including action visibility and option selection semantics.
+- The integrated gameflow regression also renders a 320 dp Arabic gameplay screen at 1.5× font scale and verifies the controls remain scrollable. Font scales 1.0 and 1.3 and widths 360, 393–412 and 600 dp were not separately rendered in an emulator during this task.
 - Reviewed dp-based page padding and weighted layouts for 360 dp, 393–412 dp and 600 dp widths. These widths were not separately rendered in an emulator during this task.
 - The modified spatial values use dp and text uses sp. The automated test does not simulate font scales 1.3 or 1.5; those settings still need emulator/device review.
 - No physical-device screenshots are claimed.
@@ -35,7 +36,7 @@ The home keeps the supplied Jma3a wordmark, patterned background, Intrus illustr
 
 ## Test results
 
-`ANDROID_HOME=/home/ubuntu/Android/Sdk QEMU_LD_PREFIX=/usr/x86_64-linux-gnu ./gradlew clean testDebugUnitTest assembleDebug lintDebug` completed successfully. All 55 tests passed (54 existing plus the new responsive setup regression), the debug APK assembled, and lint completed with 46 project warnings. The warnings are primarily existing API/version, text concatenation, and overdraw notices; lint did not fail.
+The UI branch passed 55 tests (54 existing plus the responsive setup regression). After integrating i18n and gameflow, `ANDROID_HOME=/home/ubuntu/Android/Sdk QEMU_LD_PREFIX=/usr/x86_64-linux-gnu ./gradlew clean testDebugUnitTest assembleDebug lintDebug` passed all 63 tests, assembled the v0.4 debug APK, and completed lint with 44 warnings. The warnings are project-level API/version, text concatenation, and overdraw notices; lint did not fail.
 
 ## Modified files
 
