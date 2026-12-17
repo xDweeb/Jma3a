@@ -76,7 +76,7 @@
   <string name="history_save_error">Impossible d’enregistrer ce résultat.</string>
   <string name="history_load_error">Impossible de charger l’historique.</string>
   <string name="settings">Paramètres</string>
-  <string name="settings_description">Langue et apparence</string>
+  <string name="settings_description">Langue, apparence, son et vibrations</string>
   <string name="history">Historique</string>
   <string name="history_empty">Aucune partie terminée.</string>
   <string name="history_loading">Chargement de l’historique…</string>
@@ -94,4 +94,24 @@
   <string name="offline_note">Prêt à jouer hors ligne</string>
   <string name="language">Langue</string>
   <string name="appearance">Apparence</string>
+  <string name="sound_haptics_section">Son et vibrations</string>
+  <string name="sound_effects">Effets sonores</string>
+  <string name="sound_effects_help">Courts sons discrets pour les révélations, votes et résultats.</string>
+  <string name="haptics_setting">Retour haptique</string>
+  <string name="haptics_setting_help">Vibrations légères lors des choix et validations.</string>
+  <string name="undo">Annuler</string>
+  <string name="removed_player">%1$s retiré</string>
+  <string name="players_empty_hint">Ajoutez au moins trois joueurs pour lancer la partie.</string>
+  <string name="players_need_more">Encore %1$d</string>
+  <string name="players_ready_badge">Prêt</string>
+  <string name="tap_card_reveal">Touchez la carte ou le bouton pour révéler</string>
+  <string name="reveal_progress">Joueur %1$d sur %2$d</string>
+  <string name="voter_progress">Votant %1$d sur %2$d</string>
+  <string name="selected_categories_count">%1$d catégories choisies</string>
+  <string name="quick_rules_title">Comment jouer à Intrus</string>
+  <string name="quick_rules_cta">3+ joueurs · Passez le téléphone · Hors ligne</string>
+  <string name="quick_rules_body">1. Passez le téléphone pour que chacun voie son mot en privé.\n\n2. Échangez des questions ou des indices sans dévoiler le mot.\n\n3. Votez ensemble pour démasquer l’intrus.</string>
+  <string name="got_it">Compris</string>
+  <string name="mr_white_badge">Dernière chance · Mr White</string>
+  <string name="privacy_protected_note">Captures bloquées pendant l’affichage des secrets</string>
 </resources>

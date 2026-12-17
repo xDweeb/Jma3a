@@ -11,12 +11,16 @@ android {
         applicationId = "com.xdweb.jma3a.academic"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
     }
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.maxHeapSize = "2048m"
+            it.forkEvery = 4
+        }
     }
 
     buildFeatures { viewBinding = true }

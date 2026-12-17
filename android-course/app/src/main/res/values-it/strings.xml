@@ -76,7 +76,7 @@
   <string name="history_save_error">Impossibile salvare questo risultato.</string>
   <string name="history_load_error">Impossibile caricare la cronologia.</string>
   <string name="settings">Impostazioni</string>
-  <string name="settings_description">Lingua e aspetto</string>
+  <string name="settings_description">Lingua, aspetto, suoni e vibrazione</string>
   <string name="history">Cronologia partite</string>
   <string name="history_empty">Nessuna partita completata.</string>
   <string name="history_loading">Caricamento cronologia…</string>
@@ -94,4 +94,24 @@
   <string name="offline_note">Pronto per giocare offline</string>
   <string name="language">Lingua</string>
   <string name="appearance">Aspetto</string>
+  <string name="sound_haptics_section">Suoni e feedback</string>
+  <string name="sound_effects">Effetti sonori</string>
+  <string name="sound_effects_help">Suoni brevi e discreti per carte, voti e risultati.</string>
+  <string name="haptics_setting">Feedback aptico</string>
+  <string name="haptics_setting_help">Leggere vibrazioni alla selezione e alla conferma.</string>
+  <string name="undo">Annulla</string>
+  <string name="removed_player">%1$s rimosso</string>
+  <string name="players_empty_hint">Aggiungi almeno tre giocatori per iniziare la serata.</string>
+  <string name="players_need_more">Mancano %1$d</string>
+  <string name="players_ready_badge">Pronti</string>
+  <string name="tap_card_reveal">Tocca la carta o il pulsante per rivelare</string>
+  <string name="reveal_progress">Giocatore %1$d di %2$d</string>
+  <string name="voter_progress">Votante %1$d di %2$d</string>
+  <string name="selected_categories_count">%1$d categorie selezionate</string>
+  <string name="quick_rules_title">Come si gioca a Intrus</string>
+  <string name="quick_rules_cta">3+ giocatori · Passa il telefono · Offline</string>
+  <string name="quick_rules_body">1. Passate il telefono affinché ognuno veda la propria parola in privato.\n\n2. Scambiate domande o indizi senza svelare la parola.\n\n3. Votate insieme per scoprire l’intruso.</string>
+  <string name="got_it">Capito</string>
+  <string name="mr_white_badge">Ultima chance · Mr White</string>
+  <string name="privacy_protected_note">Acquisizione schermo bloccata durante i segreti</string>
 </resources>

@@ -60,7 +60,7 @@
 <string name="mr_white_role">Mr White</string>
 <string name="setup_step">Round setup · %1$d / 4</string><string name="discussion_style">Choose a discussion style</string><string name="questions">Questions</string><string name="one_word">One-word hint</string><string name="categories_label">Choose categories</string><string name="all_categories">All categories</string><string name="outsider_count">Two outsiders require six players. Mr White uses one Undercover.</string><string name="outsider_summary">Outsiders %1$d</string><string name="start_round">Start round</string>
 <string name="content_ready">Offline words ready</string><string name="content_loading">Loading offline words…</string><string name="content_load_error">Could not load offline words: %1$s</string><string name="retry">Retry</string><string name="player_load_error">Could not load saved players.</string><string name="player_save_error">Could not save the player list.</string><string name="history_save_error">Could not save this result to history.</string><string name="history_load_error">Could not load game history.</string>
-<string name="settings">Settings</string><string name="settings_description">Language and appearance</string><string name="history">Game history</string><string name="history_empty">No completed games yet.</string><string name="history_loading">Loading history…</string><string name="history_entry">%1$s · %2$s · %3$d players · %4$s · %5$s</string><string name="back_to_home">Back to home</string>
+<string name="settings">Settings</string><string name="settings_description">Language, theme, sound, and haptics</string><string name="history">Game history</string><string name="history_empty">No completed games yet.</string><string name="history_loading">Loading history…</string><string name="history_entry">%1$s · %2$s · %3$d players · %4$s · %5$s</string><string name="back_to_home">Back to home</string>
 <string name="theme_system">System theme</string><string name="theme_light">Light theme</string><string name="theme_dark">Dark theme</string>
 <string name="reveal_prompt">Tap below to reveal your card. Keep it private.</string>
 <string name="discussion_prompt">Discuss the clues, then pass the phone to vote.</string>
@@ -71,4 +71,24 @@
 <string name="offline_note">Ready to play offline</string>
 <string name="language">Language</string>
 <string name="appearance">Appearance</string>
+<string name="sound_haptics_section">Sound &amp; feedback</string>
+<string name="sound_effects">Sound effects</string>
+<string name="sound_effects_help">Short playful chimes for reveals, votes, and results.</string>
+<string name="haptics_setting">Haptic feedback</string>
+<string name="haptics_setting_help">Subtle vibrations when selecting cards and confirming.</string>
+<string name="undo">Undo</string>
+<string name="removed_player">Removed %1$s</string>
+<string name="players_empty_hint">Add at least three players to start your game night.</string>
+<string name="players_need_more">%1$d more needed</string>
+<string name="players_ready_badge">Ready</string>
+<string name="tap_card_reveal">Tap the card or button to reveal</string>
+<string name="reveal_progress">Player %1$d of %2$d</string>
+<string name="voter_progress">Voter %1$d of %2$d</string>
+<string name="selected_categories_count">%1$d categories selected</string>
+<string name="quick_rules_title">How to play Intrus</string>
+<string name="quick_rules_cta">3+ players · Pass &amp; play · Offline</string>
+<string name="quick_rules_body">1. Pass the phone so each player sees their secret word in private.\n\n2. Trade clues or questions without giving the word away.\n\n3. Vote together to catch the outsider before they blend in.</string>
+<string name="got_it">Got it</string>
+<string name="mr_white_badge">Last chance · Mr White</string>
+<string name="privacy_protected_note">Screen capture blocked while secrets are active</string>
 </resources>

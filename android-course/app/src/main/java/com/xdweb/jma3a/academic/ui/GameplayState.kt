@@ -41,6 +41,10 @@ class GameplayState : ViewModel() {
     var contentLoadError: String? = null
     private val recordedRounds: MutableSet<GameRound> =
         Collections.newSetFromMap(WeakHashMap())
+    private val celebratedRounds: MutableSet<GameRound> =
+        Collections.newSetFromMap(WeakHashMap())
+    private val mrWhiteAlertedRounds: MutableSet<GameRound> =
+        Collections.newSetFromMap(WeakHashMap())
     val persistenceErrors = Channel<PersistenceError>(Channel.BUFFERED)
     var historyEntries: List<GameHistoryEntry> = emptyList()
     var historyLoaded: Boolean = false
@@ -131,6 +135,12 @@ class GameplayState : ViewModel() {
         historyWriteJobs.add(job)
         job.invokeOnCompletion { historyWriteJobs.remove(job) }
     }
+
+    /** Returns true only the first time [round] enters celebratory result presentation. */
+    fun markRoundCelebrated(round: GameRound): Boolean = celebratedRounds.add(round)
+
+    /** Returns true only the first time [round] enters Mr White's guess phase. */
+    fun markMrWhiteAlertPlayed(round: GameRound): Boolean = mrWhiteAlertedRounds.add(round)
 
     /** Waits for an in-flight result insert before history is queried. */
     suspend fun awaitHistoryWrite() {

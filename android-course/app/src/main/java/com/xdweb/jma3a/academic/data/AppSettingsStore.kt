@@ -28,11 +28,13 @@ data class AppSettings(
     val language: AppLanguage = DEFAULT_LANGUAGE,
     val appearance: AppearanceMode = DEFAULT_APPEARANCE,
     val soundEffectsEnabled: Boolean = DEFAULT_SOUND_EFFECTS_ENABLED,
+    val hapticsEnabled: Boolean = DEFAULT_HAPTICS_ENABLED,
 ) {
     companion object {
         val DEFAULT_LANGUAGE = AppLanguage.AR
         val DEFAULT_APPEARANCE = AppearanceMode.SYSTEM
         const val DEFAULT_SOUND_EFFECTS_ENABLED = true
+        const val DEFAULT_HAPTICS_ENABLED = true
     }
 }
 
@@ -44,6 +46,8 @@ interface SettingsRepository {
     fun setAppearance(appearance: AppearanceMode)
     fun isSoundEffectsEnabled(): Boolean
     fun setSoundEffectsEnabled(enabled: Boolean)
+    fun isHapticsEnabled(): Boolean
+    fun setHapticsEnabled(enabled: Boolean)
     fun updateSettings(transform: (AppSettings) -> AppSettings): AppSettings
     fun resetToDefaults()
 }
@@ -64,6 +68,7 @@ class SharedPreferencesSettingsRepository(
         language = getLanguage(),
         appearance = getAppearance(),
         soundEffectsEnabled = isSoundEffectsEnabled(),
+        hapticsEnabled = isHapticsEnabled(),
     )
 
     override fun getLanguage(): AppLanguage =
@@ -87,12 +92,20 @@ class SharedPreferencesSettingsRepository(
         prefs.edit().putBoolean(KEY_SOUND_EFFECTS, enabled).apply()
     }
 
+    override fun isHapticsEnabled(): Boolean =
+        prefs.getBoolean(KEY_HAPTICS, AppSettings.DEFAULT_HAPTICS_ENABLED)
+
+    override fun setHapticsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_HAPTICS, enabled).apply()
+    }
+
     override fun updateSettings(transform: (AppSettings) -> AppSettings): AppSettings {
         val next = transform(getSettings())
         prefs.edit()
             .putString(KEY_LANGUAGE, next.language.code)
             .putString(KEY_APPEARANCE, next.appearance.storageValue)
             .putBoolean(KEY_SOUND_EFFECTS, next.soundEffectsEnabled)
+            .putBoolean(KEY_HAPTICS, next.hapticsEnabled)
             .apply()
         return next
     }
@@ -102,6 +115,7 @@ class SharedPreferencesSettingsRepository(
             .remove(KEY_LANGUAGE)
             .remove(KEY_APPEARANCE)
             .remove(KEY_SOUND_EFFECTS)
+            .remove(KEY_HAPTICS)
             .apply()
     }
 
@@ -110,5 +124,6 @@ class SharedPreferencesSettingsRepository(
         const val KEY_LANGUAGE = "language"
         const val KEY_APPEARANCE = "appearance"
         const val KEY_SOUND_EFFECTS = "sound_effects_enabled"
+        const val KEY_HAPTICS = "haptics_enabled"
     }
 }

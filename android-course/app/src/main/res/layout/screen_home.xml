@@ -28,10 +28,11 @@
             android:textColor="@color/primary" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/heroCard"
+            style="@style/BrandCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            style="@style/BrandCard"
             app:cardBackgroundColor="@color/primary"
             app:strokeWidth="0dp">
 
@@ -39,7 +40,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:padding="20dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -84,16 +85,17 @@
                     style="@style/BrandPrimaryButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="18dp"
                     android:text="@string/play"
                     app:icon="@drawable/ic_arrow_forward"
                     app:iconGravity="textEnd"
                     app:iconTint="@color/on_secondary" />
 
                 <TextView
+                    android:id="@+id/homeStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:gravity="center"
                     android:text="@string/offline_note"
                     android:textAppearance="@style/TextAppearance.Material3.BodySmall"
@@ -104,21 +106,25 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="22dp"
             android:text="@string/home_game_section"
             android:textAppearance="@style/SectionTitle" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/quickRulesCard"
+            style="@style/BrandCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            style="@style/BrandCard"
+            android:clickable="true"
+            android:focusable="true"
             app:cardBackgroundColor="@color/card">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
+                android:minHeight="76dp"
                 android:orientation="horizontal"
                 android:padding="14dp">
 
@@ -128,25 +134,44 @@
                     android:contentDescription="@null"
                     android:src="@drawable/jma3a_card_fan" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
-                    android:text="@string/intrus_intro"
-                    android:textAppearance="@style/BodyCopy" />
+                    android:orientation="vertical">
 
-                <View
-                    android:layout_width="8dp"
-                    android:layout_height="32dp"
-                    android:background="@color/tertiary" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/quick_rules_title"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                        android:textColor="@color/ink"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/quick_rules_cta"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:textColor="@color/ink_muted" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_arrow_forward"
+                    app:tint="@color/primary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="16dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton

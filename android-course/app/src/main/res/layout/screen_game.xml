@@ -10,19 +10,36 @@
     <LinearLayout
         style="@style/PageColumn"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal">
 
         <ProgressBar
             android:id="@+id/gameProgress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="8dp"
-            android:layout_marginBottom="18dp"
+            android:layout_marginBottom="14dp"
             android:indeterminate="false"
-            android:max="4"
-            android:progress="1"
+            android:max="400"
+            android:progress="100"
             android:progressBackgroundTint="@color/outline"
             android:progressTint="@color/primary"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/gameBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_pill_badge"
+            android:paddingStart="14dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="5dp"
+            android:saveEnabled="false"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+            android:textColor="@color/primary"
+            android:textStyle="bold"
             android:visibility="gone" />
 
         <TextView
@@ -38,21 +55,22 @@
             style="@style/BrandCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="16dp"
             app:cardBackgroundColor="@color/card">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:minHeight="190dp"
+                android:minHeight="196dp"
                 android:orientation="vertical"
                 android:padding="22dp">
 
                 <ImageView
                     android:id="@+id/gameArt"
-                    android:layout_width="112dp"
-                    android:layout_height="112dp"
+                    android:layout_width="104dp"
+                    android:layout_height="104dp"
+                    android:layout_marginBottom="10dp"
                     android:contentDescription="@null"
                     android:scaleType="fitCenter"
                     android:src="@drawable/intrus_emblem"
@@ -66,6 +84,17 @@
                     android:saveEnabled="false"
                     android:textAppearance="@style/BodyCopy"
                     android:textColor="@color/ink" />
+
+                <TextView
+                    android:id="@+id/gameSubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:saveEnabled="false"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                    android:textColor="@color/ink_muted"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
