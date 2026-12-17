@@ -29,11 +29,12 @@ import com.xdweb.jma3a.academic.data.OfflineWordContentRepository
 import com.xdweb.jma3a.academic.data.SharedPreferencesSettingsRepository
 import com.xdweb.jma3a.academic.data.SqliteGameHistoryRepository
 import com.xdweb.jma3a.academic.data.SqlitePlayerRepository
-import com.xdweb.jma3a.academic.integration.CoreGameBridge
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -44,6 +45,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var shell: ActivityMainBinding
     private val setup = PartySetup()
     private var playersLoaded = false
+    private var persistenceErrorJob: Job? = null
     private var screen = Screen.HOME
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
@@ -102,11 +104,14 @@ class MainActivity : AppCompatActivity() {
             screen = Screen.entries.find { it.name == state.getString("screen") } ?: Screen.HOME
         }
         playersLoaded = savedInstanceState != null && game.rosterHydrated
-        if (savedInstanceState != null && !game.rosterHydrated && setup.players.isNotEmpty()) {
+        val restoredRosterIsAuthoritative =
+            savedInstanceState?.getBoolean("rosterHydrated", false) == true
+        if (restoredRosterIsAuthoritative && !game.rosterHydrated) {
             game.rosterHydrated = true
             playersLoaded = true
         }
         loadCoreAndPlayers()
+        if (restoredRosterIsAuthoritative) persistRoster()
         if (screen == Screen.GAME && game.session?.activeRound == null) {
             screen = Screen.HOME
             android.widget.Toast.makeText(this, R.string.recovery, android.widget.Toast.LENGTH_LONG).show()
@@ -120,6 +125,7 @@ class MainActivity : AppCompatActivity() {
         outState.putString("screen", screen.name)
         outState.putString("mode", setup.mode.name)
         outState.putBoolean("mrWhite", setup.includeMrWhite)
+        outState.putBoolean("rosterHydrated", game.rosterHydrated)
     }
 
     private fun applySavedSettings() {
@@ -136,27 +142,38 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadCoreAndPlayers() {
-        if (game.bridge == null) {
+    private fun observePersistenceErrors() {
+        if (persistenceErrorJob?.isActive == true) return
+        persistenceErrorJob = lifecycleScope.launch {
+            game.persistenceErrorsFlow().collect { error ->
+                val message = when (error) {
+                    com.xdweb.jma3a.academic.ui.PersistenceError.PLAYER_ROSTER ->
+                        R.string.player_save_error
+                    com.xdweb.jma3a.academic.ui.PersistenceError.GAME_HISTORY ->
+                        R.string.history_save_error
+                }
+                android.widget.Toast.makeText(this@MainActivity, message, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun loadCoreAndPlayers(retryContent: Boolean = false) {
+        val appContext = applicationContext
+        game.loadContentIfNeeded(retryContent) {
+            withContext(Dispatchers.IO) {
+                OfflineWordContentRepository.fromAssets(appContext)
+            }
+        }?.let { contentJob ->
             lifecycleScope.launch {
-                try {
-                    val content = withContext(Dispatchers.IO) {
-                        OfflineWordContentRepository.fromAssets(applicationContext)
-                    }
-                    game.contentRepository = content
-                    game.bridge = CoreGameBridge(
-                        contentRepository = content,
-                        historyRepository = game.historyRepository,
-                        settingsRepository = game.settingsRepository,
-                    )
-                    if (screen == Screen.OPTIONS) show(Screen.OPTIONS)
-                } catch (error: Exception) {
+                contentJob.join()
+                game.contentLoadError?.let { message ->
                     android.widget.Toast.makeText(
                         this@MainActivity,
-                        getString(R.string.content_load_error, error.message ?: ""),
+                        getString(R.string.content_load_error, message),
                         android.widget.Toast.LENGTH_LONG,
                     ).show()
                 }
+                if (screen == Screen.OPTIONS) show(Screen.OPTIONS)
             }
         }
         if (!game.rosterHydrated) {
@@ -167,13 +184,15 @@ class MainActivity : AppCompatActivity() {
                     game.rosterHydrated = true
                     playersLoaded = true
                     if (screen == Screen.PLAYERS) show(Screen.PLAYERS)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (error: Exception) {
                     android.widget.Toast.makeText(
                         this@MainActivity,
                         getString(R.string.player_load_error),
                         android.widget.Toast.LENGTH_LONG,
                     ).show()
-                    game.rosterHydrated = true
+                    game.rosterLoadFailed = true
                     playersLoaded = true
                     if (screen == Screen.PLAYERS) show(Screen.PLAYERS)
                 }
@@ -296,13 +315,20 @@ class MainActivity : AppCompatActivity() {
             gameSecondary.isVisible = false
             gameHub.isVisible = false
             gameTitle.text = getString(R.string.setup_step, game.step + 1)
+            if (game.step == 1) {
+                root.post { root.scrollTo(0, game.optionsScrollY) }
+            }
             fun choice(label: String, checked: Boolean, enabled: Boolean = true, change: () -> Unit) {
                 val item = com.google.android.material.checkbox.MaterialCheckBox(this@MainActivity)
                 item.text = label
                 item.isChecked = checked
                 item.isEnabled = enabled
                 item.minHeight = (48 * resources.displayMetrics.density).toInt()
-                item.setOnClickListener { change(); show(Screen.OPTIONS) }
+                item.setOnClickListener {
+                    if (game.step == 1) game.optionsScrollY = root.scrollY
+                    change()
+                    show(Screen.OPTIONS)
+                }
                 targets.addView(item)
             }
             when (game.step) {
@@ -394,12 +420,24 @@ class MainActivity : AppCompatActivity() {
                             gameText.text = getString(R.string.unavailable) + "\n" + error.message.orEmpty()
                         }
                     }
+                    game.contentLoadError?.let { message ->
+                        gameText.text = getString(R.string.content_load_error, message)
+                        gameSecondary.isVisible = true
+                        gameSecondary.setText(R.string.retry)
+                        gameSecondary.setOnClickListener {
+                            game.contentLoadError = null
+                            loadCoreAndPlayers(retryContent = true)
+                            show(Screen.OPTIONS)
+                        }
+                    }
                 }
             }
         }
     }
 
     override fun onStop() {
+        persistenceErrorJob?.cancel()
+        persistenceErrorJob = null
         super.onStop()
         if (screen == Screen.GAME) {
             shell.content.removeAllViews()
@@ -408,6 +446,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        observePersistenceErrors()
         if (screen == Screen.GAME) show(Screen.GAME)
     }
 
@@ -586,12 +625,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 targets.addView(item)
             }
-            val sound = com.google.android.material.checkbox.MaterialCheckBox(this@MainActivity)
-            sound.setText(R.string.sound_effects)
-            sound.isChecked = settings.isSoundEffectsEnabled()
-            sound.minHeight = (48 * resources.displayMetrics.density).toInt()
-            sound.setOnCheckedChangeListener { _, enabled -> settings.setSoundEffectsEnabled(enabled) }
-            targets.addView(sound)
         }
     }
 
@@ -621,6 +654,8 @@ class MainActivity : AppCompatActivity() {
                     val refreshed = ScreenGameBinding.bind(shell.content.getChildAt(0))
                     renderHistoryEntries(refreshed)
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 game.historyLoaded = false
                 if (screen == Screen.HISTORY) view.gameText.setText(R.string.history_load_error)

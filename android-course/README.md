@@ -1,27 +1,35 @@
-# Jma3a for Android
+# Jma3a Academic for Android
 
-Open this directory (`android-course/`) in Android Studio Ladybug or a compatible newer version. Select the Gradle wrapper and JDK 17, install Android SDK Platform 35 and Build Tools 34.0.0 in SDK Manager, then sync and run the **app** configuration on an API 23+ device or emulator. Android Studio can write the SDK location into the ignored `local.properties`. For a command-line build, set `ANDROID_HOME` to your SDK directory.
+Jma3a is an offline party-game app. It supports Classic and Undercover Intrus rounds, optional Mr White, multilingual word/category selection, sequential private reveals, single-round private voting, results, replay, saved players, and privacy-safe game history.
 
-On the ARM64 Linux RDP host, the Google Maven AAPT2 binary runs through QEMU user-mode emulation. This machine has QEMU and the x86-64 runtime installed. Set the following in the shell you use for Gradle, or start Android Studio from that shell.
+## Open and build
+
+Open `android-course/` in Android Studio with JDK 17 and Android SDK Platform 35. For command-line builds, set `ANDROID_HOME` to your SDK directory. On the ARM64 Linux RDP host, the Google Maven AAPT2 binary needs QEMU user-mode emulation:
 
 ```sh
 export QEMU_LD_PREFIX=/usr/x86_64-linux-gnu
+./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
-From this directory on Linux or macOS, run
+The debug APK is `app/build/outputs/apk/debug/app-debug.apk`. Install it on an attached device with `./gradlew installDebug` or `adb install -r app/build/outputs/apk/debug/app-debug.apk`. A first build needs access to the Gradle distribution, Maven dependencies, and Robolectric's Android test runtime.
 
-```sh
-./gradlew build
-```
+## Play
 
-On Windows, run
+1. Choose **Play Intrus**, add at least three unique player names, and continue.
+2. Select Classic or Undercover. Mr White is available for Undercover with four or more players.
+3. Choose Questions or One-word, select Global or one or more categories, and choose one or two outsiders where permitted.
+4. Pass the phone for each private reveal. Discuss clues, start the vote, and pass the phone for each private vote. Self-voting is not offered.
+5. If Mr White receives the most votes, they get one guess. Results show the outcome and roles; replay keeps the roster and score, while New Game starts a fresh session.
 
-```bat
-gradlew.bat build
-```
+Gameplay and word packs work offline. The bundled `assets/word_packs.json` is exported from the repository's web content sources. Verify it with `node scripts/export-android-content.mjs --check`.
 
-For a debug APK and debug tests only, run `./gradlew assembleDebug testDebugUnitTest`. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. Run `./gradlew installDebug` with a device connected to install it. The first build needs internet access for the Gradle distribution, Maven dependencies and the Robolectric Android test runtime.
+## App structure
 
-The presentation flow starts at **Jma3a → Play Intrus**. Add three unique names, choose a mode, and switch between Classic and Undercover. Add a fourth player to enable Mr White under Undercover. Back returns to the roster. Android keeps setup across activity recreation. Round play and durable storage are upcoming milestones.
+- `MainActivity.kt` owns navigation and renders screens from XML ViewBinding.
+- `setup/PartySetup.kt` validates and snapshots the player roster.
+- `game/` contains the pure Kotlin round engine and question pairing.
+- `data/` contains word-pack validation, SQLite repositories, and SharedPreferences settings.
+- `integration/CoreGameBridge.kt` connects word selection, the engine, settings, and safe history records.
+- `ui/GameplayState.kt` retains active gameplay state through Activity recreation; SQLite retains players and completed-game summaries.
 
-The app uses Kotlin, Android Views, XML layouts, ViewBinding and Material Components. English and Moroccan Arabic follow the device locale. Light and dark palettes follow the system setting. The cover and brand mark are cropped or resized copies from the repository’s `public/assets/` directory. The Android build runs independently of Node and Vite.
+The app's locale and appearance settings are available from Home. There is no user-facing sound control or sound playback in this academic build. Review `COURSE_COVERAGE.md`, `DEVICE_QA_CHECKLIST.md`, and `ACADEMIC_RELEASE_NOTES.md` for the syllabus mapping, phone validation steps, and release limitations.

@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import android.widget.RadioGroup
+import android.os.Looper
+import android.widget.FrameLayout
+import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.ViewModelProvider
 import com.xdweb.jma3a.academic.data.OfflineWordContentRepository
 import com.xdweb.jma3a.academic.data.SharedPreferencesSettingsRepository
@@ -19,7 +22,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
 import org.robolectric.annotation.*
+import kotlinx.coroutines.CompletableDeferred
 
 @RunWith(RobolectricTestRunner::class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
@@ -27,6 +33,26 @@ import org.robolectric.annotation.*
 @SQLiteMode(SQLiteMode.Mode.LEGACY)
 @Config(sdk = [28])
 class GameplayFlowTest {
+    @Test fun offlineContentLoadIsSharedAcrossRepeatedRequests() {
+        val state = GameplayState()
+        val content = OfflineWordContentRepository.fromAssets(RuntimeEnvironment.getApplication())
+        val gate = CompletableDeferred<Unit>()
+        val first = state.loadContentIfNeeded {
+            gate.await()
+            content
+        }
+        val second = state.loadContentIfNeeded {
+            error("A second Activity must reuse the in-flight content load")
+        }
+
+        assertSame(first, second)
+        assertTrue(state.contentLoading)
+        gate.complete(Unit)
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        assertNotNull(state.bridge)
+        assertFalse(state.contentLoading)
+    }
+
     @Test fun classicAndUndercoverCompleteThroughPrivateScreens() {
         for (mode in GameMode.entries) {
             val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
@@ -53,9 +79,38 @@ class GameplayFlowTest {
             val modeScroll = modeContainer.getChildAt(0) as android.view.ViewGroup
             val modeColumn = modeScroll.getChildAt(0) as android.view.ViewGroup
             modeColumn.getChildAt(modeColumn.childCount - 1).performClick()
-            // Choose Questions, Global categories, one outsider, and start.
-            repeat(4) { activity.findViewById<View>(R.id.gameAction).performClick() }
+            // Choose Questions and preserve the category-list scroll while selecting categories.
+            activity.findViewById<View>(R.id.gameAction).performClick()
+            if (mode == GameMode.CLASSIC) {
+                val scroll = activity.findViewById<FrameLayout>(R.id.content).getChildAt(0) as NestedScrollView
+                val width = View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY)
+                val height = View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY)
+                scroll.measure(width, height)
+                scroll.layout(0, 0, 360, 600)
+                scroll.scrollTo(0, 10_000)
+                val beforeSelection = scroll.scrollY
+                assertTrue(beforeSelection > 0)
+                val categoryGroup = activity.findViewById<RadioGroup>(R.id.targets)
+                categoryGroup.getChildAt(categoryGroup.childCount - 1).performClick()
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+                val restored = activity.findViewById<FrameLayout>(R.id.content).getChildAt(0) as NestedScrollView
+                assertTrue("Category picker should retain its scroll position", restored.scrollY > 0)
+                val updatedGroup = activity.findViewById<RadioGroup>(R.id.targets)
+                updatedGroup.getChildAt(updatedGroup.childCount - 2).performClick()
+                Shadows.shadowOf(Looper.getMainLooper()).idle()
+                assertEquals(2, model.options.selectedCategories.size)
+            }
+            // Categories, outsider count, summary/start.
+            repeat(3) { activity.findViewById<View>(R.id.gameAction).performClick() }
             val active = model.session!!.activeRound!!
+            if (mode == GameMode.CLASSIC) {
+                val firstPlayer = active.state.currentPlayer
+                activity.findViewById<View>(R.id.gameAction).performClick()
+                assertTrue(activity.findViewById<TextView>(R.id.gameText).text.isNotBlank())
+                controller.pause().stop().start().resume()
+                assertEquals(firstPlayer, active.state.currentPlayer)
+                assertEquals("", activity.findViewById<TextView>(R.id.gameText).text.toString())
+            }
             repeat(3) {
                 assertEquals("", activity.findViewById<TextView>(R.id.gameText).text.toString())
                 activity.findViewById<View>(R.id.gameAction).performClick()

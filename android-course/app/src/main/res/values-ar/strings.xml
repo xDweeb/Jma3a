@@ -70,10 +70,13 @@
   <string name="content_ready">الكلمات بلا إنترنت واجدة</string>
   <string name="content_loading">كنحملو الكلمات بلا إنترنت…</string>
   <string name="content_load_error">ما قدرناش نحملو الكلمات: %1$s</string>
+  <string name="retry">عاود المحاولة</string>
   <string name="player_load_error">ما قدرناش نحملو اللاعبين المحفوظين.</string>
+  <string name="player_save_error">ما قدرناش نحفظو لائحة اللاعبين.</string>
+  <string name="history_save_error">ما قدرناش نحفظو نتيجة هاد الجولة.</string>
   <string name="history_load_error">ما قدرناش نحملو سجل اللعب.</string>
   <string name="settings">الإعدادات</string>
-  <string name="settings_description">اللغة والمظهر والصوت</string>
+  <string name="settings_description">اللغة والمظهر</string>
   <string name="history">سجل اللعب</string>
   <string name="history_empty">ما كايناش جولات سالاو.</string>
   <string name="history_loading">كنحملو سجل اللعب…</string>
@@ -82,5 +85,4 @@
   <string name="theme_system">مظهر النظام</string>
   <string name="theme_light">مظهر فاتح</string>
   <string name="theme_dark">مظهر داكن</string>
-  <string name="sound_effects">تفعيل المؤثرات الصوتية</string>
 </resources>

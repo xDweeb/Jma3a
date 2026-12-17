@@ -70,10 +70,13 @@
   <string name="content_ready">Parole offline pronte</string>
   <string name="content_loading">Caricamento parole offline…</string>
   <string name="content_load_error">Impossibile caricare le parole: %1$s</string>
+  <string name="retry">Riprova</string>
   <string name="player_load_error">Impossibile caricare i giocatori salvati.</string>
+  <string name="player_save_error">Impossibile salvare la lista dei giocatori.</string>
+  <string name="history_save_error">Impossibile salvare questo risultato.</string>
   <string name="history_load_error">Impossibile caricare la cronologia.</string>
   <string name="settings">Impostazioni</string>
-  <string name="settings_description">Lingua, aspetto e audio</string>
+  <string name="settings_description">Lingua e aspetto</string>
   <string name="history">Cronologia partite</string>
   <string name="history_empty">Nessuna partita completata.</string>
   <string name="history_loading">Caricamento cronologia…</string>
@@ -82,5 +85,4 @@
   <string name="theme_system">Tema di sistema</string>
   <string name="theme_light">Tema chiaro</string>
   <string name="theme_dark">Tema scuro</string>
-  <string name="sound_effects">Effetti sonori attivi</string>
 </resources>

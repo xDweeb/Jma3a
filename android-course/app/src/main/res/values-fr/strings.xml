@@ -70,10 +70,13 @@
   <string name="content_ready">Mots hors ligne prêts</string>
   <string name="content_loading">Chargement des mots hors ligne…</string>
   <string name="content_load_error">Impossible de charger les mots : %1$s</string>
+  <string name="retry">Réessayer</string>
   <string name="player_load_error">Impossible de charger les joueurs enregistrés.</string>
+  <string name="player_save_error">Impossible d’enregistrer la liste des joueurs.</string>
+  <string name="history_save_error">Impossible d’enregistrer ce résultat.</string>
   <string name="history_load_error">Impossible de charger l’historique.</string>
   <string name="settings">Paramètres</string>
-  <string name="settings_description">Langue, apparence et son</string>
+  <string name="settings_description">Langue et apparence</string>
   <string name="history">Historique</string>
   <string name="history_empty">Aucune partie terminée.</string>
   <string name="history_loading">Chargement de l’historique…</string>
@@ -82,5 +85,4 @@
   <string name="theme_system">Thème système</string>
   <string name="theme_light">Thème clair</string>
   <string name="theme_dark">Thème sombre</string>
-  <string name="sound_effects">Activer les effets sonores</string>
 </resources>
