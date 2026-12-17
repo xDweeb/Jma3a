@@ -48,6 +48,7 @@ internal class RoundRenderer(
         gameArt.isVisible = false
         gameBadge.isVisible = false
         gameSubtitle.isVisible = false
+        discussionPairCard.isVisible = false
         gameCard.setOnClickListener(null)
         gameCard.isClickable = false
         gameCard.rotationY = 0f
@@ -68,7 +69,7 @@ internal class RoundRenderer(
             gameAction.isEnabled = true
             gameAction.setText(label)
             gameAction.setOnClickListener { view ->
-                if (motion.isRevealAnimating) return@setOnClickListener
+                if (!view.isEnabled || motion.isRevealAnimating) return@setOnClickListener
                 gameAction.isEnabled = false
                 haptics.perform(view, HapticCue.CONFIRM)
                 callback()
@@ -143,21 +144,30 @@ internal class RoundRenderer(
             }
 
             RoundPhase.DISCUSSION -> {
-                gameBadge.isVisible = true
-                gameBadge.text = game.contentRepository?.let { repo ->
+                val categoryLabel = game.contentRepository?.let { repo ->
                     val category = repo.getCategory(state.categoryId)
                     "${category.emoji} ${category.labelFor(language)}"
                 } ?: state.categoryId
+                gameBadge.isVisible = true
+                gameBadge.setText(
+                    if (state.questionPair == null) R.string.one_word else R.string.questions,
+                )
+                gameSubtitle.isVisible = true
+                gameSubtitle.text = categoryLabel
                 gameTitle.setText(R.string.discussion_title)
                 val pair = state.questionPair
-                gameText.text = if (pair != null) {
-                    context.getString(R.string.discussion_prompt) + "\n\n" + pair.asker + "  →  " + pair.target
-                } else {
+                gameText.text = if (pair == null) {
                     context.getString(R.string.discussion_prompt) + "\n\n" +
                         context.getString(R.string.hint_order) + "\n\n" + state.players.joinToString("\n")
+                } else {
+                    context.getString(R.string.discussion_prompt)
                 }
-                gameArt.isVisible = true
-                gameArt.setImageResource(R.drawable.jma3a_card_fan)
+                discussionPairCard.isVisible = pair != null
+                discussionArrow.text = if (language == "ar") "←" else "→"
+                pair?.let {
+                    discussionAsker.text = it.asker
+                    discussionTarget.text = it.target
+                }
                 if (pair != null) {
                     gameSecondary.isVisible = true
                     gameSecondary.setText(R.string.next_question)
@@ -165,8 +175,8 @@ internal class RoundRenderer(
                         sound.play(GameSound.TAP)
                         haptics.perform(view, HapticCue.SELECT)
                         val nextPair = round.nextQuestionPair()
-                        gameText.text = context.getString(R.string.discussion_prompt) + "\n\n" +
-                            nextPair.asker + "  →  " + nextPair.target
+                        discussionAsker.text = nextPair.asker
+                        discussionTarget.text = nextPair.target
                         motion.animateSelectionPulse(gameCard)
                     }
                 }
@@ -247,6 +257,10 @@ internal class RoundRenderer(
                 gameArt.setImageResource(R.drawable.intrus_emblem)
                 guess.isVisible = true
                 guess.requestFocus()
+                root.post {
+                    WindowCompat.getInsetsController(window, guess).show(WindowInsetsCompat.Type.ime())
+                    root.post { root.smoothScrollTo(0, gameAction.bottom) }
+                }
                 action(R.string.confirm_guess) {
                     sound.play(GameSound.VOTE)
                     round.submitMrWhiteGuess(guess.text.toString(), language)
@@ -313,8 +327,7 @@ internal class RoundRenderer(
                 val words = round.resultWords(language)
                 gameText.text = context.getString(reason) + "\n\n" +
                     context.getString(R.string.result_words) + "\n" +
-                    listOfNotNull(words.first, words.second).joinToString("  /  ") +
-                    "\n\n" + context.getString(R.string.score_line, session.score.group, session.score.hidden)
+                    listOfNotNull(words.first, words.second).joinToString("  /  ")
 
                 targets.removeAllViews()
                 result.roles.entries.sortedBy { state.players.indexOf(it.key) }.forEach { (player, role) ->
