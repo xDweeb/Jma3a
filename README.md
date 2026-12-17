@@ -1,41 +1,73 @@
 # Jma3a
 
-A mobile-first party-games hub built with React + Vite and created by [xdweb](https://github.com/xdweeb). Its first game is **Intrus**, where the group tries to identify the player who does not know the secret word. Jma3a runs fully in the browser with no backend, database, login, or network requirement after the static files are loaded.
+Jma3a is a Moroccan social party-games project. The existing React/Vite web application is the currently working product; the Flutter Android application is a new, intentionally small development foundation. Intrus and Undercover remain available in the web application and its source has not been relocated.
 
-## Features
+## Repository map
 
-- Full Arabic/Darija, French, English, and Italian support with an always-available language switcher.
-- The chosen language is saved locally, updates instantly, and automatically switches between RTL and LTR layouts.
-- Player setup with remove controls and 3-player minimum.
-- Category mode or Global mode using a multilingual, Moroccan-friendly word bank.
-- One outsider by default, or two outsiders when there are at least 6 players.
-- Safe phone-passing reveal flow that hides each previous role.
-- Optional random question pairs where the same player never asks themselves.
-- Restart with the same players or start a new game.
-- Ready for GitHub Pages deployment.
+```text
+Jma3a/
+|-- .github/                 GitHub Pages deployment for the web app
+|-- design/                  preserved brand sources and UI references
+|-- docs/                    architecture, setup, and roadmap
+|-- mobile/                  Flutter/Dart Android application
+|-- public/                  web runtime assets and original asset drop
+|-- scripts/                 web validation scripts
+|-- src/                     existing React application
+|-- package.json             web scripts and dependencies
+`-- vite.config.js           Vite and GitHub Pages base-path configuration
+```
 
-## Local development
+The web application deliberately stays at the repository root so existing imports, GitHub Pages configuration, and history remain valid. See [Repository architecture](docs/architecture/repository.md) and the [design asset catalog](design/README.md).
 
-```bash
+## Run the existing web app
+
+Requirements: Node.js 22 (matching CI) and npm.
+
+```powershell
+cd C:\Users\xdweb\OneDrive\Desktop\Jma3a
 npm install
+npm run validate:content
 npm run dev
 ```
 
-## Production build
+Build production files with `npm run build`. Vite uses `/` during local development and `/Jma3a/` for production builds. `.github/workflows/deploy.yml` still deploys `dist/` to GitHub Pages on pushes to `main`.
 
-```bash
-npm run build
-npm run preview
+## Run the Flutter Android app
+
+Requirements: Flutter at `C:\src\flutter`, JDK 17, and Android SDK at `C:\Android\SDK`.
+
+```powershell
+cd C:\Users\xdweb\OneDrive\Desktop\Jma3a\mobile
+flutter pub get
+flutter analyze
+flutter test
+flutter run
 ```
 
-## Deploy to GitHub Pages
+The generated application ID `com.example.jma3a_mobile` is temporary. Choose the permanent reverse-domain identifier before signing or publishing any Android build. Full instructions are in [Mobile development](docs/mobile/getting-started.md).
 
-This repository includes `.github/workflows/deploy.yml`. To deploy:
+## Physical Android phone
 
-1. Push the project to GitHub.
-2. In repository settings, enable **Pages** and choose **GitHub Actions** as the source.
-3. Push to the `main` branch. The workflow builds the Vite app and publishes `dist/` to GitHub Pages.
+1. Enable Developer options and USB debugging on the phone.
+2. Connect it with a data-capable USB cable and accept the RSA authorization prompt.
+3. Run `adb devices -l`; the device must appear as `device`, not `unauthorized`.
+4. From `mobile/`, run `flutter devices`, then `flutter run -d <device-id>`.
 
-The Vite config sets the Pages base path to `/Jma3a/` when the GitHub repository name is `Jma3a`, and `/` for local development.
+No Android Studio, emulator, system image, or NDK is required for this workflow.
 
-Expected published URL: https://xdweeb.github.io/Jma3a/
+## Safe Git synchronization
+
+Review before changing history or sharing work:
+
+```powershell
+git status --short --branch
+git fetch origin
+git log --oneline --decorate --graph HEAD..origin/main
+git pull --ff-only
+```
+
+Use `git pull --ff-only` only after committing or safely stashing local work. This setup intentionally made no commit and did not push. More detail is in [Git workflow](docs/development/git-workflow.md).
+
+## Current direction
+
+See [project-roadmap.md](docs/project-roadmap.md) for the next milestones. The immediate focus is confirming the permanent package ID, implementing the Intrus vertical slice, and translating approved mockups into native Flutter widgets rather than embedding screenshots.
