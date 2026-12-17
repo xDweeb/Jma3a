@@ -98,6 +98,58 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/discussionPairCard"
+            style="@style/BrandCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <TextView
+                    android:id="@+id/discussionAsker"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:textColor="@color/ink"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textDirection="firstStrong" />
+
+                <TextView
+                    android:id="@+id/discussionArrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@null"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:text="→"
+                    android:textColor="@color/tertiary"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/discussionTarget"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:textColor="@color/ink"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textDirection="firstStrong" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <RadioGroup
             android:id="@+id/targets"
             android:layout_width="match_parent"
