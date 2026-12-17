@@ -5,7 +5,8 @@
 - **File:** `app/build/outputs/apk/debug/app-debug.apk`
 - **Package:** `com.xdweb.jma3a.academic`
 - **Version:** `0.2` (version code `2`)
-- **SHA-256:** recorded in `BRAND_UI_MIGRATION_REPORT.md` after the final local build
+- **SHA-256:** `e67ad2f1329c9803611945f825c3b971d73cb179251a333203dd1ef65987e7bb`
+- **Size:** 6,402,509 bytes
 
 Install on a connected Android phone (API 23 or newer) using:
 
