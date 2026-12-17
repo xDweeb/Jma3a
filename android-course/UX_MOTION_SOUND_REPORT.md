@@ -124,4 +124,9 @@ Run from `/home/ubuntu/Projects/Jma3a-ux/android-course`:
 
 ## 10. APK Download URL
 
-Pending release publication below.
+- **Release Tag**: `jma3a-academic-v0.3-ux-preview` (prerelease, pointing to source commit `038e24d71a197a64244c242bb5f00eb465692f5c`)
+- **Release Page**: https://github.com/xDweeb/Jma3a/releases/tag/jma3a-academic-v0.3-ux-preview
+- **Direct APK Download URL**: https://github.com/xDweeb/Jma3a/releases/download/jma3a-academic-v0.3-ux-preview/app-debug.apk
+- **Verified Hosted APK Size**: `6,551,566` bytes
+- **Verified Hosted APK SHA-256**: `8150f4de72b53bf661f5399f0295f5b19885fab9a51aad52493c7ed9a321df75`
+- **Previous Releases Preserved**: `jma3a-academic-v0.1-preview`, `jma3a-academic-v0.2-brand-preview`
