@@ -6,7 +6,7 @@
 - Merged the pushed `academic/v04-i18n` and `academic/v04-gameflow` branches after both were clean and available on origin.
 - Integrated `WesternDigits` formatting in Home, Players, Options, Round, History, and Settings flows. Updated Arabic roster assertions to expect Western digits, matching the v0.4 requirement.
 - App version is `0.4` with version code `4`.
-- Final branch: `academic/v04-integrated`, commit `ca23039` (UI delivery plus merge and integration commits).
+- Release code commit: `ca23039`. The integrated branch also contains this report-only update.
 
 ## Verification
 
