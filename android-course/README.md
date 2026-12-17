@@ -2,6 +2,8 @@
 
 Jma3a is an offline party-game app. It supports Classic and Undercover Intrus rounds, optional Mr White, multilingual word/category selection, sequential private reveals, single-round private voting, results, replay, saved players, and privacy-safe game history.
 
+The Android demo uses the official Jma3a visual identity: Moroccan Cream surfaces, Atlas Teal identity panels, Warm Amber actions, Tangerine Coral accents, and Midnight Ink text. The Home, player setup, mode/options, reveal, pass-phone, voting, results, settings, and history screens are native XML/ViewBinding views. See `BRAND_UI_REFERENCE_MAP.md` for the source-maquette mapping and approved asset use.
+
 ## Open and build
 
 Open `android-course/` in Android Studio with JDK 17 and Android SDK Platform 35. For command-line builds, set `ANDROID_HOME` to your SDK directory. On the ARM64 Linux RDP host, the Google Maven AAPT2 binary needs QEMU user-mode emulation:

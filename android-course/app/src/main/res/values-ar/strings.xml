@@ -85,4 +85,13 @@
   <string name="theme_system">مظهر النظام</string>
   <string name="theme_light">مظهر فاتح</string>
   <string name="theme_dark">مظهر داكن</string>
+  <string name="reveal_prompt">كبس باش تكشف الورقة ديالك. خليها سرية.</string>
+  <string name="discussion_prompt">تناقشو على التلميحات ومن بعد بداو التصويت.</string>
+  <string name="vote_prompt">اختار لاعب فالسر. التصويت ديالك غيبقى مخبي.</string>
+  <string name="result_words">الكلمات السرية</string>
+  <string name="result_player_line">%1$s · %2$s · %3$d أصوات</string>
+  <string name="home_game_section">سهرة اللعب ديالكم</string>
+  <string name="offline_note">واجدين للعب بلا إنترنت</string>
+  <string name="language">اللغة</string>
+  <string name="appearance">المظهر</string>
 </resources>

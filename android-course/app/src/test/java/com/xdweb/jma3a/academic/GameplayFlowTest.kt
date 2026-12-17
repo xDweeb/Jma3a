@@ -6,12 +6,16 @@ import android.widget.TextView
 import android.widget.RadioGroup
 import android.os.Looper
 import android.widget.FrameLayout
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.widget.NestedScrollView
+import androidx.recyclerview.widget.RecyclerView
 import androidx.lifecycle.ViewModelProvider
 import com.xdweb.jma3a.academic.data.OfflineWordContentRepository
 import com.xdweb.jma3a.academic.data.SharedPreferencesSettingsRepository
 import com.xdweb.jma3a.academic.data.SqliteGameHistoryRepository
 import com.xdweb.jma3a.academic.data.SqlitePlayerRepository
+import com.xdweb.jma3a.academic.data.AppLanguage
+import com.xdweb.jma3a.academic.data.AppearanceMode
 import com.xdweb.jma3a.academic.integration.CoreGameBridge
 import com.xdweb.jma3a.academic.game.*
 import com.xdweb.jma3a.academic.setup.*
@@ -33,6 +37,56 @@ import kotlinx.coroutines.CompletableDeferred
 @SQLiteMode(SQLiteMode.Mode.LEGACY)
 @Config(sdk = [28])
 class GameplayFlowTest {
+    @Test fun darkArabicSettingsKeepIndependentSelectionsAndRtlLayout() {
+        val settings = SharedPreferencesSettingsRepository(RuntimeEnvironment.getApplication())
+        settings.resetToDefaults()
+        settings.setLanguage(AppLanguage.AR)
+        settings.setAppearance(AppearanceMode.DARK)
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        assertEquals(
+            android.content.res.Configuration.UI_MODE_NIGHT_YES,
+            activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK,
+        )
+        assertEquals(View.LAYOUT_DIRECTION_RTL, activity.findViewById<View>(R.id.root).layoutDirection)
+
+        activity.findViewById<View>(R.id.settingsButton).performClick()
+        val sections = activity.findViewById<RadioGroup>(R.id.targets)
+        val languages = sections.getChildAt(1) as RadioGroup
+        val appearances = sections.getChildAt(3) as RadioGroup
+        assertNotEquals(View.NO_ID, languages.checkedRadioButtonId)
+        assertNotEquals(View.NO_ID, appearances.checkedRadioButtonId)
+        assertEquals(
+            activity.getString(R.string.theme_dark),
+            appearances.findViewById<android.widget.RadioButton>(appearances.checkedRadioButtonId).text,
+        )
+
+        controller.pause().stop().destroy()
+        settings.resetToDefaults()
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        AppCompatDelegate.setApplicationLocales(androidx.core.os.LocaleListCompat.getEmptyLocaleList())
+    }
+
+    @Test fun longPlayerNamesRenderInBrandedPlayerRows() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val longName = "Player-" + "L".repeat(72)
+        val recycler = RecyclerView(activity)
+        recycler.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(activity)
+        val adapter = PlayerAdapter {}
+        adapter.submitList(listOf(longName))
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        recycler.adapter = adapter
+        val holder = adapter.onCreateViewHolder(recycler, 0)
+        adapter.onBindViewHolder(holder, 0)
+
+        assertEquals(longName, holder.itemView.findViewById<TextView>(R.id.name).text)
+        assertEquals("P", holder.itemView.findViewById<TextView>(R.id.avatarBadge).text)
+        assertEquals(2, holder.itemView.findViewById<TextView>(R.id.name).maxLines)
+        assertTrue(holder.itemView.findViewById<View>(R.id.remove).contentDescription.toString().contains(longName))
+    }
+
     @Test fun offlineContentLoadIsSharedAcrossRepeatedRequests() {
         val state = GameplayState()
         val content = OfflineWordContentRepository.fromAssets(RuntimeEnvironment.getApplication())
@@ -109,10 +163,16 @@ class GameplayFlowTest {
                 assertTrue(activity.findViewById<TextView>(R.id.gameText).text.isNotBlank())
                 controller.pause().stop().start().resume()
                 assertEquals(firstPlayer, active.state.currentPlayer)
-                assertEquals("", activity.findViewById<TextView>(R.id.gameText).text.toString())
+                assertEquals(
+                    activity.getString(R.string.reveal_prompt),
+                    activity.findViewById<TextView>(R.id.gameText).text.toString(),
+                )
             }
             repeat(3) {
-                assertEquals("", activity.findViewById<TextView>(R.id.gameText).text.toString())
+                assertEquals(
+                    activity.getString(R.string.reveal_prompt),
+                    activity.findViewById<TextView>(R.id.gameText).text.toString(),
+                )
                 activity.findViewById<View>(R.id.gameAction).performClick()
                 assertTrue(activity.findViewById<TextView>(R.id.gameText).text.isNotBlank())
                 activity.findViewById<View>(R.id.gameAction).performClick()
@@ -136,7 +196,7 @@ class GameplayFlowTest {
             activity.findViewById<View>(R.id.gameAction).performClick()
             assertEquals(score, model.session!!.score)
             controller.recreate()
-            assertEquals("", controller.get().findViewById<TextView>(R.id.gameText).text.toString())
+            assertTrue(controller.get().findViewById<TextView>(R.id.gameText).text.isNotBlank())
             controller.pause().stop().destroy()
             model.options = activityOptions
         }

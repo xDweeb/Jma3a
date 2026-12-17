@@ -88,7 +88,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(shell.root)
         val lightTheme = resources.configuration.uiMode and
             Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
-        WindowCompat.getInsetsController(window, shell.root).isAppearanceLightStatusBars = lightTheme
+        WindowCompat.getInsetsController(window, shell.root).isAppearanceLightStatusBars = false
+        WindowCompat.getInsetsController(window, shell.root).isAppearanceLightNavigationBars = lightTheme
         ViewCompat.setOnApplyWindowInsetsListener(shell.root) { view, insets ->
             val edges = insets.getInsets(WindowInsetsCompat.Type.systemBars() or
                 WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
@@ -210,6 +211,7 @@ class MainActivity : AppCompatActivity() {
     private fun show(next: Screen) {
         screen = next
         back.isEnabled = next != Screen.HOME
+        shell.toolbar.title = if (next == Screen.HOME) "" else getString(R.string.app_name)
         shell.toolbar.navigationIcon = if (back.isEnabled) {
             AppCompatResources.getDrawable(this, R.drawable.ic_back)
         } else null
@@ -226,18 +228,11 @@ class MainActivity : AppCompatActivity() {
             Screen.HOME -> {
                 val home = ScreenHomeBinding.inflate(layoutInflater, shell.content, true)
                 home.play.setOnClickListener { show(Screen.PLAYERS) }
-                val actions = home.root.getChildAt(0) as android.view.ViewGroup
-                actions.addView(com.google.android.material.button.MaterialButton(this).apply {
-                    setText(R.string.settings)
-                    setOnClickListener { show(Screen.SETTINGS) }
-                })
-                actions.addView(com.google.android.material.button.MaterialButton(this).apply {
-                    setText(R.string.history)
-                    setOnClickListener {
-                        game.historyLoaded = false
-                        show(Screen.HISTORY)
-                    }
-                })
+                home.settingsButton.setOnClickListener { show(Screen.SETTINGS) }
+                home.historyButton.setOnClickListener {
+                    game.historyLoaded = false
+                    show(Screen.HISTORY)
+                }
             }
             Screen.PLAYERS -> bindPlayers(ScreenPlayersBinding.inflate(layoutInflater, shell.content, true))
             Screen.MODES -> bindModes(ScreenModesBinding.inflate(layoutInflater, shell.content, true))
@@ -301,7 +296,17 @@ class MainActivity : AppCompatActivity() {
             refreshOption()
         }
         val start = com.google.android.material.button.MaterialButton(this@MainActivity)
+        start.layoutParams = android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            topMargin = dp(20)
+        }
         start.setText(R.string.continue_game)
+        start.minHeight = dp(56)
+        start.cornerRadius = dp(24)
+        start.setTextColor(getColor(R.color.on_secondary))
+        start.backgroundTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.secondary))
         (root.getChildAt(0) as android.view.ViewGroup).addView(start)
         start.setOnClickListener { game.step = 0; show(Screen.OPTIONS) }
         mrWhite.setOnCheckedChangeListener { _, enabled -> setup.setMrWhite(enabled) }
@@ -314,6 +319,9 @@ class MainActivity : AppCompatActivity() {
             guess.isVisible = false
             gameSecondary.isVisible = false
             gameHub.isVisible = false
+            gameArt.isVisible = false
+            gameProgress.isVisible = true
+            gameProgress.progress = game.step + 1
             gameTitle.text = getString(R.string.setup_step, game.step + 1)
             if (game.step == 1) {
                 root.post { root.scrollTo(0, game.optionsScrollY) }
@@ -323,7 +331,17 @@ class MainActivity : AppCompatActivity() {
                 item.text = label
                 item.isChecked = checked
                 item.isEnabled = enabled
-                item.minHeight = (48 * resources.displayMetrics.density).toInt()
+                item.minHeight = dp(58)
+                item.textSize = 16f
+                item.setPadding(dp(16), dp(10), dp(16), dp(10))
+                item.buttonTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.primary))
+                item.setBackgroundResource(R.drawable.bg_choice_card)
+                item.layoutParams = android.widget.RadioGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    bottomMargin = dp(8)
+                }
                 item.setOnClickListener {
                     if (game.step == 1) game.optionsScrollY = root.scrollY
                     change()
@@ -368,10 +386,10 @@ class MainActivity : AppCompatActivity() {
                     if (setup.includeMrWhite || setup.players.size < 6)
                         game.options = game.options.copy(outsiderCount = 1)
                     gameText.setText(R.string.outsider_count)
-                    choice("1", game.options.outsiderCount == 1) {
+                    choice(getString(R.string.outsider_summary, 1), game.options.outsiderCount == 1) {
                         game.options = game.options.copy(outsiderCount = 1)
                     }
-                    choice("2", game.options.outsiderCount == 2,
+                    choice(getString(R.string.outsider_summary, 2), game.options.outsiderCount == 2,
                         setup.players.size >= 6 && !setup.includeMrWhite) {
                         game.options = game.options.copy(outsiderCount = 2)
                     }
@@ -399,7 +417,18 @@ class MainActivity : AppCompatActivity() {
                         )
                 }
             }
+            game.contentLoadError?.let { message ->
+                gameText.text = getString(R.string.content_load_error, message)
+                gameSecondary.isVisible = true
+                gameSecondary.setText(R.string.retry)
+                gameSecondary.setOnClickListener {
+                    game.contentLoadError = null
+                    loadCoreAndPlayers(retryContent = true)
+                    show(Screen.OPTIONS)
+                }
+            }
             gameAction.setText(if (game.step == 3) R.string.start_round else R.string.continue_game)
+            gameAction.isEnabled = game.step < 3 || game.bridge != null
             gameAction.setOnClickListener {
                 if (game.step < 3) { game.step++; show(Screen.OPTIONS) }
                 else {
@@ -418,16 +447,6 @@ class MainActivity : AppCompatActivity() {
                             show(Screen.GAME)
                         } catch (error: IllegalArgumentException) {
                             gameText.text = getString(R.string.unavailable) + "\n" + error.message.orEmpty()
-                        }
-                    }
-                    game.contentLoadError?.let { message ->
-                        gameText.text = getString(R.string.content_load_error, message)
-                        gameSecondary.isVisible = true
-                        gameSecondary.setText(R.string.retry)
-                        gameSecondary.setOnClickListener {
-                            game.contentLoadError = null
-                            loadCoreAndPlayers(retryContent = true)
-                            show(Screen.OPTIONS)
                         }
                     }
                 }
@@ -460,6 +479,13 @@ class MainActivity : AppCompatActivity() {
             guess.isVisible = false
             gameSecondary.isVisible = false
             gameHub.isVisible = false
+            gameProgress.isVisible = false
+            gameArt.isVisible = false
+            gameCard.setCardBackgroundColor(getColor(R.color.card))
+            gameCard.strokeColor = getColor(R.color.outline)
+            gameText.setTextColor(getColor(R.color.ink))
+            gameText.textSize = 18f
+            gameTitle.setTextColor(getColor(R.color.ink))
             fun action(label: Int, callback: () -> Unit) {
                 gameAction.setText(label)
                 gameAction.setOnClickListener {
@@ -470,6 +496,12 @@ class MainActivity : AppCompatActivity() {
             when (state.phase) {
                 RoundPhase.REVEAL -> {
                     gameTitle.text = getString(R.string.pass_phone, state.currentPlayer)
+                    gameText.setText(R.string.reveal_prompt)
+                    gameText.textSize = 21f
+                    gameText.setTextColor(getColor(R.color.on_primary))
+                    gameCard.setCardBackgroundColor(getColor(R.color.primary))
+                    gameCard.strokeColor = getColor(R.color.primary)
+                    gameArt.isVisible = true
                     action(R.string.reveal_secret) {
                         val reveal = round.showCurrentReveal(language)
                         gameText.text = reveal.word ?: getString(
@@ -482,8 +514,13 @@ class MainActivity : AppCompatActivity() {
                 RoundPhase.DISCUSSION -> {
                     gameTitle.setText(R.string.discussion_title)
                     val pair = state.questionPair
-                    gameText.text = if (pair != null) pair.asker + " → " + pair.target
-                        else getString(R.string.hint_order) + "\n" + state.players.joinToString("\n")
+                    gameText.text = if (pair != null) {
+                        getString(R.string.discussion_prompt) + "\n\n" + pair.asker + "  →  " + pair.target
+                    } else {
+                        getString(R.string.discussion_prompt) + "\n\n" +
+                            getString(R.string.hint_order) + "\n\n" + state.players.joinToString("\n")
+                    }
+                    gameArt.isVisible = true
                     if (pair != null) {
                         gameSecondary.isVisible = true
                         gameSecondary.setText(R.string.next_question)
@@ -494,13 +531,25 @@ class MainActivity : AppCompatActivity() {
                 RoundPhase.VOTING -> {
                     val voter = state.nextVoter!!
                     gameTitle.text = getString(R.string.pass_phone, voter)
+                    gameText.setText(R.string.vote_prompt)
                     action(R.string.ready_vote) {
                         var selected: String? = null
                         for (player in state.players.filter { it != voter }) {
                             val choice = com.google.android.material.radiobutton.MaterialRadioButton(this@MainActivity)
                             choice.id = android.view.View.generateViewId()
                             choice.text = player
-                            choice.minHeight = (48 * resources.displayMetrics.density).toInt()
+                            choice.minHeight = dp(60)
+                            choice.textSize = 17f
+                            choice.setPadding(dp(16), dp(10), dp(16), dp(10))
+                            choice.buttonTintList =
+                                android.content.res.ColorStateList.valueOf(getColor(R.color.primary))
+                            choice.setBackgroundResource(R.drawable.bg_choice_card)
+                            choice.layoutParams = android.widget.RadioGroup.LayoutParams(
+                                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ).apply {
+                                bottomMargin = dp(8)
+                            }
                             choice.setOnCheckedChangeListener { _, checked ->
                                 if (checked) { selected = player; gameAction.isEnabled = true }
                             }
@@ -514,6 +563,10 @@ class MainActivity : AppCompatActivity() {
                 RoundPhase.MR_WHITE_GUESS -> {
                     gameTitle.text = state.guessingPlayer
                     gameText.setText(R.string.white_message)
+                    gameText.setTextColor(getColor(R.color.on_tertiary))
+                    gameCard.setCardBackgroundColor(getColor(R.color.tertiary))
+                    gameCard.strokeColor = getColor(R.color.tertiary)
+                    gameArt.isVisible = true
                     guess.isVisible = true
                     gameAction.isEnabled = false
                     guess.doAfterTextChanged { gameAction.isEnabled = !it.isNullOrBlank() }
@@ -526,6 +579,20 @@ class MainActivity : AppCompatActivity() {
                 RoundPhase.COMPLETE -> {
                     game.recordCompletedRound(round)
                     val result = state.outcome!!
+                    val resultSurface = when (result.winner) {
+                        WinningSide.GROUP -> R.color.primary
+                        WinningSide.HIDDEN -> R.color.tertiary
+                        null -> R.color.secondary
+                    }
+                    gameCard.setCardBackgroundColor(getColor(resultSurface))
+                    gameCard.strokeColor = getColor(resultSurface)
+                    val resultText = when (result.winner) {
+                        WinningSide.GROUP -> R.color.on_primary
+                        WinningSide.HIDDEN -> R.color.on_tertiary
+                        null -> R.color.on_secondary
+                    }
+                    gameText.setTextColor(getColor(resultText))
+                    gameArt.isVisible = true
                     gameTitle.setText(when (result.winner) {
                         WinningSide.GROUP -> R.string.group_win
                         WinningSide.HIDDEN -> R.string.hidden_win
@@ -540,16 +607,40 @@ class MainActivity : AppCompatActivity() {
                         ResultReason.MR_WHITE_WRONG -> R.string.mr_white_wrong
                     }
                     val words = round.resultWords(language)
-                    gameText.text = getString(reason) + "\n\n" + listOfNotNull(words.first, words.second).joinToString(" / ") +
-                        "\n\n" + result.roles.entries.joinToString("\n") { (player, role) ->
-                            val label = when (role) {
-                                RevealedRole.CIVILIAN -> R.string.civilian
-                                RevealedRole.OUTSIDER -> R.string.outsider
-                                RevealedRole.UNDERCOVER -> R.string.undercover_role
-                                RevealedRole.MR_WHITE -> R.string.mr_white_role
-                            }
-                            player + " · " + getString(label) + " · " + result.voteTotals.getValue(player)
-                        } + "\n\n" + getString(R.string.score_line, session.score.group, session.score.hidden)
+                    gameText.text = getString(reason) + "\n\n" +
+                        getString(R.string.result_words) + "\n" +
+                        listOfNotNull(words.first, words.second).joinToString("  /  ") +
+                        "\n\n" + getString(R.string.score_line, session.score.group, session.score.hidden)
+                    targets.removeAllViews()
+                    result.roles.entries.sortedBy { state.players.indexOf(it.key) }.forEach { (player, role) ->
+                        val label = when (role) {
+                            RevealedRole.CIVILIAN -> R.string.civilian
+                            RevealedRole.OUTSIDER -> R.string.outsider
+                            RevealedRole.UNDERCOVER -> R.string.undercover_role
+                            RevealedRole.MR_WHITE -> R.string.mr_white_role
+                        }
+                        val row = android.widget.TextView(this@MainActivity).apply {
+                            text = getString(
+                                R.string.result_player_line,
+                                player,
+                                getString(label),
+                                result.voteTotals.getValue(player),
+                            )
+                            textSize = 16f
+                            setTextColor(getColor(R.color.ink))
+                            setPadding(dp(16), dp(14), dp(16), dp(14))
+                            setBackgroundResource(R.drawable.bg_choice_card)
+                        }
+                        targets.addView(
+                            row,
+                            android.widget.RadioGroup.LayoutParams(
+                                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ).apply {
+                                bottomMargin = dp(8)
+                            },
+                        )
+                    }
                     action(R.string.replay) {
                         try {
                             checkNotNull(game.bridge).replayRound(session)
@@ -565,6 +656,7 @@ class MainActivity : AppCompatActivity() {
                         session.resetForNewGame(); game.session = null; show(Screen.PLAYERS)
                     }
                     gameHub.isVisible = true
+                    gameHub.setText(R.string.back_to_home)
                     gameHub.setOnClickListener {
                         session.resetForNewGame(); game.session = null; show(Screen.HOME)
                     }
@@ -585,6 +677,9 @@ class MainActivity : AppCompatActivity() {
             gameSecondary.isVisible = false
             gameHub.isVisible = false
             gameAction.isVisible = false
+            gameProgress.isVisible = false
+            gameArt.isVisible = false
+            targets.removeAllViews()
             val settings = checkNotNull(game.settingsRepository)
             val currentLanguage = settings.getLanguage()
             val languageLabels = mapOf(
@@ -593,27 +688,56 @@ class MainActivity : AppCompatActivity() {
                 AppLanguage.EN to "English",
                 AppLanguage.IT to "Italiano",
             )
+            fun section(title: String): android.widget.RadioGroup {
+                val heading = android.widget.TextView(this@MainActivity).apply {
+                    text = title
+                    textSize = 17f
+                    setTextColor(getColor(R.color.primary))
+                    setPadding(dp(4), dp(14), dp(4), dp(6))
+                }
+                targets.addView(heading)
+                return android.widget.RadioGroup(this@MainActivity).apply {
+                    orientation = android.widget.RadioGroup.VERTICAL
+                    targets.addView(
+                        this,
+                        android.widget.RadioGroup.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ),
+                    )
+                }
+            }
+            val languageGroup = section(getString(R.string.language))
             AppLanguage.entries.forEach { language ->
                 val item = com.google.android.material.radiobutton.MaterialRadioButton(this@MainActivity)
+                item.id = android.view.View.generateViewId()
                 item.text = languageLabels.getValue(language)
                 item.isChecked = language == currentLanguage
-                item.minHeight = (48 * resources.displayMetrics.density).toInt()
+                item.minHeight = dp(56)
+                item.textSize = 16f
+                item.setPadding(dp(14), dp(8), dp(14), dp(8))
+                item.setBackgroundResource(R.drawable.bg_choice_card)
                 item.setOnClickListener {
                     settings.setLanguage(language)
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.code))
                 }
-                targets.addView(item)
+                languageGroup.addView(item)
             }
             val appearance = settings.getAppearance()
+            val appearanceGroup = section(getString(R.string.appearance))
             listOf(
                 AppearanceMode.SYSTEM to R.string.theme_system,
                 AppearanceMode.LIGHT to R.string.theme_light,
                 AppearanceMode.DARK to R.string.theme_dark,
             ).forEach { (mode, label) ->
                 val item = com.google.android.material.radiobutton.MaterialRadioButton(this@MainActivity)
+                item.id = android.view.View.generateViewId()
                 item.setText(label)
                 item.isChecked = mode == appearance
-                item.minHeight = (48 * resources.displayMetrics.density).toInt()
+                item.minHeight = dp(56)
+                item.textSize = 16f
+                item.setPadding(dp(14), dp(8), dp(14), dp(8))
+                item.setBackgroundResource(R.drawable.bg_choice_card)
                 item.setOnClickListener {
                     settings.setAppearance(mode)
                     val nightMode = when (mode) {
@@ -623,7 +747,7 @@ class MainActivity : AppCompatActivity() {
                     }
                     AppCompatDelegate.setDefaultNightMode(nightMode)
                 }
-                targets.addView(item)
+                appearanceGroup.addView(item)
             }
         }
     }
@@ -636,6 +760,9 @@ class MainActivity : AppCompatActivity() {
             targets.isVisible = false
             gameAction.isVisible = false
             gameSecondary.isVisible = false
+            gameProgress.isVisible = false
+            gameArt.isVisible = false
+            gameCard.isVisible = true
             gameHub.isVisible = true
             gameHub.setText(R.string.back_to_home)
             gameHub.setOnClickListener { show(Screen.HOME) }
@@ -665,12 +792,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderHistoryEntries(view: ScreenGameBinding) {
         if (game.historyEntries.isEmpty()) {
+            view.targets.isVisible = false
+            view.gameCard.isVisible = true
             view.gameText.setText(R.string.history_empty)
             return
         }
         val locale = activeLanguage()
         val categoryLabels = checkNotNull(game.contentRepository)
-        view.gameText.text = game.historyEntries.joinToString("\n\n") { entry: GameHistoryEntry ->
+        view.targets.removeAllViews()
+        view.targets.isVisible = true
+        view.gameCard.isVisible = false
+        game.historyEntries.forEach { entry: GameHistoryEntry ->
             val date = android.text.format.DateFormat.getMediumDateFormat(this@MainActivity)
                 .format(entry.playedAtEpochMillis)
             val mode = getString(if (entry.mode == GameMode.CLASSIC) R.string.classic else R.string.undercover)
@@ -679,7 +811,7 @@ class MainActivity : AppCompatActivity() {
                 com.xdweb.jma3a.academic.data.WinningSide.HIDDEN -> getString(R.string.hidden_win)
                 com.xdweb.jma3a.academic.data.WinningSide.TIE -> getString(R.string.tie_result)
             }
-            getString(
+            val summary = getString(
                 R.string.history_entry,
                 date,
                 mode,
@@ -687,6 +819,30 @@ class MainActivity : AppCompatActivity() {
                 categoryLabels.getCategoryLabel(entry.selectedCategoryId, locale),
                 result,
             )
+            val rowText = android.widget.TextView(this@MainActivity).apply {
+                text = summary
+                textSize = 16f
+                setTextColor(getColor(R.color.ink))
+                setPadding(dp(16), dp(16), dp(16), dp(16))
+            }
+            val card = com.google.android.material.card.MaterialCardView(this@MainActivity).apply {
+                setCardBackgroundColor(getColor(R.color.card))
+                strokeColor = getColor(R.color.outline)
+                radius = dp(20).toFloat()
+                addView(rowText)
+            }
+            view.targets.addView(
+                card,
+                android.widget.RadioGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply {
+                    bottomMargin = dp(10)
+                },
+            )
         }
     }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 }

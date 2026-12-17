@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>Jma3a D04 03_Peak</title>
+<circle cx="256" cy="256" r="226" fill="#FFBE55"/>
+<circle cx="256" cy="256" r="211" fill="none" stroke="#FFF4DF" stroke-width="9" opacity=".65"/>
+<path d="M 124 131.32 Q 128.32 140.68 137.68 145 Q 128.32 149.32 124 158.68 Q 119.68 149.32 110.32 145 Q 119.68 140.68 124 131.32 Z" fill="#087F70"/>
+<rect x="361" y="147" width="17" height="48" rx="24.0" fill="#FFF4DF" transform="rotate(35 369.5 171.0)"/>
+<rect x="384" y="200" width="14" height="29" rx="14.5" fill="#087F70" transform="rotate(67 391.0 214.5)"/>
+<circle cx="133" cy="297" r="10" fill="#087F70"/>
+<path d="M 93 406 C 97 358, 132 324, 201 316 L 311 316 C 380 324,415 358,419 406 Q 256 481 93 406 Z" fill="#192A39" stroke="#FFF4DF" stroke-width="12" stroke-linejoin="round"/>
+<path d="M 186 324 C 202 362 228 372 256 373 C 284 372 310 362 326 324" fill="none" stroke="#087F70" stroke-width="12" stroke-linecap="round" opacity=".88"/>
+<rect x="236" y="290" width="40" height="53" rx="18" fill="#FFF4DF"/>
+<circle cx="256" cy="223" r="88" fill="#FFF4DF" stroke="#FFF4DF" stroke-width="11"/>
+<path d="M190 172 L220 130 L252 160 L288 137 L325 171 L315 205 L198 205Z" fill="#192A39"/><path d="M234 239 L257 218 L280 239 L257 261Z" fill="#087F70"/>
+<path d="M 122 395 Q 154 365 182 377" fill="none" stroke="#FFBE55" stroke-width="13" stroke-linecap="round" opacity=".6"/>
+<path d="M 330 377 Q 359 365 389 395" fill="none" stroke="#FFBE55" stroke-width="13" stroke-linecap="round" opacity=".6"/>
+</svg>

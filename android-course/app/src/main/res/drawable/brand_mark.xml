@@ -1,3 +1,3 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:width="36dp" android:height="36dp" android:drawable="@drawable/jma3a_icon" />
+    <item android:width="36dp" android:height="36dp" android:drawable="@drawable/jma3a_card_fan" />
 </layer-list>

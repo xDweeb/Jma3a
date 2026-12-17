@@ -1,12 +1,11 @@
-# Jma3a Academic Android Demo Release
+# Jma3a Academic Android Brand Preview
 
-## Debug APK
+## Demo build
 
 - **File:** `app/build/outputs/apk/debug/app-debug.apk`
 - **Package:** `com.xdweb.jma3a.academic`
-- **Version:** `0.1` (version code `1`)
-- **SHA-256:** `4aadaffeef4fd1e7b20b63975b54e393debaaf546fc6f8737216768f795b1041`
-- **Size:** 6,227,811 bytes
+- **Version:** `0.2` (version code `2`)
+- **SHA-256:** recorded in `BRAND_UI_MIGRATION_REPORT.md` after the final local build
 
 Install on a connected Android phone (API 23 or newer) using:
 

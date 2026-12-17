@@ -85,4 +85,13 @@
   <string name="theme_system">Tema di sistema</string>
   <string name="theme_light">Tema chiaro</string>
   <string name="theme_dark">Tema scuro</string>
+  <string name="reveal_prompt">Tocca per rivelare la tua carta. Tienila segreta.</string>
+  <string name="discussion_prompt">Discutete gli indizi, poi passate al voto.</string>
+  <string name="vote_prompt">Scegli una persona in privato. Il voto resta segreto.</string>
+  <string name="result_words">Parole segrete</string>
+  <string name="result_player_line">%1$s · %2$s · %3$d voti</string>
+  <string name="home_game_section">La vostra serata di giochi</string>
+  <string name="offline_note">Pronto per giocare offline</string>
+  <string name="language">Lingua</string>
+  <string name="appearance">Aspetto</string>
 </resources>

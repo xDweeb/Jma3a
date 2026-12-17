@@ -1,0 +1,81 @@
+name: Publish Jma3a Academic v0.2 Brand Preview
+
+on:
+  push:
+    tags:
+      - jma3a-academic-v0.2-brand-preview
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-jma3a-academic-v0.2-brand-preview
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    name: Verify and publish branded academic APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged brand build
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            android-course/**/*.gradle.kts
+            android-course/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Prepare Android SDK
+        run: |
+          SDK_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_HOME" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_HOME" --licenses >/dev/null
+          "$SDKMANAGER" --sdk_root="$SDK_HOME" --install "platforms;android-35" "build-tools;34.0.0" "platform-tools"
+
+      - name: Run unit tests, build APK, and lint
+        working-directory: android-course
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon clean testDebugUnitTest assembleDebug lintDebug
+          node ../scripts/export-android-content.mjs --check
+
+      - name: Verify package metadata and checksum
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="android-course/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$apk" |
+            grep -q "name='com.xdweb.jma3a.academic' versionCode='2' versionName='0.2'"
+          sha256sum "$apk" | tee apk-sha256.txt
+          echo "sha256=$(sha256sum "$apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish public academic prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_SHA256: ${{ steps.verify.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          tag="jma3a-academic-v0.2-brand-preview"
+          apk="android-course/app/build/outputs/apk/debug/app-debug.apk"
+          printf 'Jma3a Academic v0.2 Brand Preview (native Kotlin/XML).\n\nDEBUG APK for sideloading and university demonstration; not a Play Store build. The hosted unit-test, assemble, and lint checks passed for this tagged commit. No real-device or emulator QA is claimed.\n\nBuild commit: %s\nAPK SHA-256: %s\n' "$GITHUB_SHA" "$APK_SHA256" > release-notes.md
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk#Jma3a-Academic-v0.2-brand-debug.apk" --clobber
+            gh release edit "$tag" --notes-file release-notes.md --prerelease
+          else
+            gh release create "$tag" "$apk#Jma3a-Academic-v0.2-brand-debug.apk" \
+              --target "$GITHUB_SHA" \
+              --title "Jma3a Academic v0.2 — Brand Preview APK" \
+              --notes-file release-notes.md \
+              --prerelease
+          fi

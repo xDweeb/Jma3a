@@ -1,10 +1,124 @@
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:saveEnabled="false">
-<LinearLayout style="@style/PageColumn" android:layout_width="match_parent" android:layout_height="wrap_content">
-<TextView android:id="@+id/gameTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/PageTitle" android:saveEnabled="false"/>
-<TextView android:id="@+id/gameText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:textAppearance="@style/BodyCopy" android:saveEnabled="false"/>
-<RadioGroup android:id="@+id/targets" android:layout_width="match_parent" android:layout_height="wrap_content"/>
-<com.google.android.material.textfield.TextInputEditText android:id="@+id/guess" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/guess_word" android:inputType="text" android:saveEnabled="false"/>
-<com.google.android.material.button.MaterialButton android:id="@+id/gameAction" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"/>
-<com.google.android.material.button.MaterialButton android:id="@+id/gameSecondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"/>
-<com.google.android.material.button.MaterialButton android:id="@+id/gameHub" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/app_name"/>
-</LinearLayout></androidx.core.widget.NestedScrollView>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/brand_pattern"
+    android:fillViewport="true"
+    android:saveEnabled="false">
+
+    <LinearLayout
+        style="@style/PageColumn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ProgressBar
+            android:id="@+id/gameProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:layout_marginBottom="18dp"
+            android:indeterminate="false"
+            android:max="4"
+            android:progress="1"
+            android:progressBackgroundTint="@color/outline"
+            android:progressTint="@color/primary"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/gameTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:saveEnabled="false"
+            android:textAppearance="@style/PageTitle" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/gameCard"
+            style="@style/BrandCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            app:cardBackgroundColor="@color/card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:minHeight="190dp"
+                android:orientation="vertical"
+                android:padding="22dp">
+
+                <ImageView
+                    android:id="@+id/gameArt"
+                    android:layout_width="112dp"
+                    android:layout_height="112dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/intrus_emblem"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/gameText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:saveEnabled="false"
+                    android:textAppearance="@style/BodyCopy"
+                    android:textColor="@color/ink" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <RadioGroup
+            android:id="@+id/targets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" />
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/guess"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_input"
+            android:hint="@string/guess_word"
+            android:inputType="textCapSentences"
+            android:minHeight="58dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:saveEnabled="false"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/gameAction"
+            style="@style/BrandPrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:saveEnabled="false"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="textEnd"
+            app:iconTint="@color/on_secondary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/gameSecondary"
+            style="@style/BrandOutlineButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:saveEnabled="false"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/gameHub"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:minHeight="48dp"
+            android:saveEnabled="false"
+            android:text="@string/app_name"
+            android:textColor="@color/primary"
+            android:visibility="gone" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
